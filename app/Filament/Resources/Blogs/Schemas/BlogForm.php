@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Filament\Resources\Blogs\Schemas;
+
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Set;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
+
+class BlogForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Konten Artikel')
+                    ->schema([
+                        TextInput::make('title')
+                            ->label('Judul')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state))),
+
+                        TextInput::make('slug')
+                            ->label('Slug URL')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->helperText('Otomatis digenerate dari judul'),
+
+                        RichEditor::make('text')
+                            ->label('Isi Artikel')
+                            ->columnSpanFull()
+                            ->fileAttachmentsDisk('public')
+                            ->fileAttachmentsDirectory('blog-attachments'),
+
+                        FileUpload::make('gambar')
+                            ->label('Gambar Utama')
+                            ->image()
+                            ->disk('public')
+                            ->directory('blog-images')
+                            ->imageResizeMode('cover')
+                            ->imageCropAspectRatio('16:9')
+                            ->imageResizeTargetWidth('1200')
+                            ->imageResizeTargetHeight('675'),
+                    ]),
+
+                Section::make('SEO & Publikasi')
+                    ->schema([
+                        Textarea::make('meta_description')
+                            ->label('Meta Description')
+                            ->maxLength(300)
+                            ->helperText('Deskripsi singkat untuk search engine (maks 300 karakter)'),
+
+                        Toggle::make('is_published')
+                            ->label('Publikasikan')
+                            ->default(false)
+                            ->helperText('Artikel hanya tampil di halaman publik jika dipublikasikan'),
+
+                        DateTimePicker::make('published_at')
+                            ->label('Tanggal Publikasi')
+                            ->default(now()),
+                    ])
+                    ->collapsible(),
+            ]);
+    }
+}

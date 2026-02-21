@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Blog;
+use Illuminate\Support\Str;
+
+class GuestController extends Controller
+{
+    /**
+     * Landing page — home.
+     */
+    public function home()
+    {
+        return view('guest.home');
+    }
+
+    /**
+     * Blog list with pagination.
+     */
+    public function blogList()
+    {
+        $blog = Blog::published()
+            ->orderBy('updated_at', 'DESC')
+            ->paginate(12);
+
+        return view('guest.blog-list', compact('blog'));
+    }
+
+    /**
+     * Blog detail by ID (preserving old SEO URLs).
+     */
+    public function blogShow($id)
+    {
+        $blog = Blog::findOrFail($id);
+        $plain = Str::limit(strip_tags($blog->text), 250);
+
+        return view('guest.blog-show', compact('blog', 'plain'));
+    }
+}
