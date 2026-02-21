@@ -34,7 +34,7 @@ services:
     environment:
       POSTGRES_DB: geomap
       POSTGRES_USER: postgres
-      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_PASSWORD: raisa_isyana_cantique
     ports:
       - "5432:5432"
     volumes:
