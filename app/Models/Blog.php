@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
+use Illuminate\Support\Facades\Storage;
+
 class Blog extends Model
 {
     use HasFactory;
@@ -54,18 +56,12 @@ class Blog extends Model
     }
 
     /**
-     * Get the gambar URL.
-     * Supports both old format (from 'gambar' disk) and new format (from 'public' disk).
+     * Get the gambar URL — resolves from the 'blog' disk safely.
      */
     public function getGambarUrlAttribute(): string
     {
-        if ($this->attributes['gambar']) {
-            // If it starts with 'blog-images/' it's from the new Filament upload
-            if (str_starts_with($this->attributes['gambar'], 'blog-images/')) {
-                return asset('storage/' . $this->attributes['gambar']);
-            }
-            // Legacy: try as a direct URL or storage path
-            return asset('storage/' . $this->attributes['gambar']);
+        if (! empty($this->attributes['gambar'])) {
+            return Storage::disk('blog')->url($this->attributes['gambar']);
         }
 
         return asset('images/sistem/kosong2.png');

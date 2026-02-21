@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Blogs\Schemas;
 
 use Filament\Infolists\Components\ImageEntry;
-use Filament\Infolists\Components\Section;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class BlogInfolist
@@ -17,7 +17,7 @@ class BlogInfolist
                     ->schema([
                         TextEntry::make('title')->label('Judul'),
                         TextEntry::make('slug')->label('Slug'),
-                        ImageEntry::make('gambar')->label('Gambar')->disk('public'),
+                        ImageEntry::make('gambar')->label('Gambar')->disk('blog'),
                         TextEntry::make('text')->label('Isi')->html(),
                     ]),
 

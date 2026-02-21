@@ -20,7 +20,7 @@ class BlogsTable
             ->columns([
                 ImageColumn::make('gambar')
                     ->label('Gambar')
-                    ->disk('public')
+                    ->disk('blog')
                     ->square()
                     ->size(60),
 
