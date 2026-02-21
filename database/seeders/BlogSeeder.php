@@ -8,37 +8,55 @@ use Illuminate\Support\Str;
 
 class BlogSeeder extends Seeder
 {
-    /**
-     * Seed sample blog posts.
-     */
     public function run(): void
     {
-        $posts = [
-            'Peta Administrasi Kabupaten Gowa',
-            'Analisis Kemiringan Lereng Menggunakan ArcGIS',
-            'Tutorial Digitasi Peta dengan ArcGIS Pro',
-            'Pengolahan Data DEM untuk Peta Kontur',
-            'Peta Penggunaan Lahan Kota Makassar 2024',
-            'Cara Membuat Peta Lokasi Penelitian',
-            'Overlay Analysis untuk Kesesuaian Lahan',
-            'Peta Sebaran Fasilitas Kesehatan',
-            'Foto Udara Drone untuk Pemetaan',
-            'Tips Membuat Layout Peta yang Profesional',
-            'Pengolahan Citra Satelit Landsat',
-            'Peta Jaringan Jalan Kabupaten Maros',
-            'SHP Polygon untuk OSS RBA',
-            'Analisis Potensi Bencana Longsor',
-            'Peta Curah Hujan Sulawesi Selatan',
+        $blogs = [
+            [
+                'id' => 4,
+                'title' => 'GeoMap',
+                'text' => '<p class="MsoNormal" style="text-align: justify; line-height: 115%; background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial; vertical-align: baseline;"><font size="2"><span style="line-height: 115%; font-family: Arial, sans-serif; border: 1pt none windowtext; padding: 0in;">Dengan perkembangan teknologi saat ini, pembuatan sebuah peta sebagian besar sudah berbasis digital, dimana aplikasi atau <i style="">software</i> yang sering digunakan serta yang paling populer dalam pembuatan atau mensimulasikan peta tersebut salah satunya adalah </span><a href="https://www.indonesia-geospasial.com/2020/07/download-aplikasi-open-source.html" target="_blank" style=""><b><span style="line-height: 115%; font-family: Arial, sans-serif; border: 1pt none windowtext; padding: 0in;">ArcGIS</span></b></a><span style="line-height: 115%; font-family: Arial, sans-serif; border: 1pt none windowtext; padding: 0in;">&nbsp;yang merupakan aplikasi pemetaan pada tingkat lanjut.</span><span style="font-family: Arial, sans-serif;"> </span><span style="line-height: 115%; font-family: Arial, sans-serif; border: 1pt none windowtext; padding: 0in;">Namun saat ini tenaga yang mampu menguasai dalam mengaplikasikan software ini masih kurang, karena tergolong rumit dalam pengoperasiannya.</span></font></p><p class="MsoNormal" style="text-align: justify; line-height: 115%;"><font size="2"><span style="line-height: 115%; font-family: Arial, sans-serif; border: 1pt none windowtext; padding: 0in;">Kami</span><span style="line-height: 115%; font-family: Arial, sans-serif;">&nbsp;melayani jasa pembuatan peta dan pengolahan analisis data spasial berbasis <b>GIS&nbsp;<i><span style="border:none windowtext 1.0pt;mso-border-alt:none windowtext 0in;padding:0in">(Geographic Information System)</span></i></b><i><span style="border:none windowtext 1.0pt;mso-border-alt:none windowtext 0in;padding:0in">&nbsp;</span></i>&nbsp;untuk berbagai macam kebutuhan pengerjaan anda seperti tugas penelitian, skripsi, tesis, project pekerjaan pemetaan untuk Instansi Pemerintah, Swasta atau Perusahaan dan lain sebagainya. Dengan waktu pengerjaan yang cepat dan tidak ada batasan revisi hingga acc. Biaya pengerjaan terjangkau dan disesuaikan dengan ketersediaan data dan tingkat kesulitan.</span></font></p><p class="MsoNormal" style="line-height: 115%;"><font size="2"><b><span style="line-height: 115%; font-family: Arial, sans-serif;">Jenis Peta Yang Kami Layani :</span></b></font></p><p class="MsoNormal" style="line-height: 115%;"><span style="font-family: Arial, sans-serif; font-size: small;">-Peta Administrasi Suatu Wilayah</span></p><p class="MsoNormal" style="line-height: 115%;"><span style="font-family: Arial, sans-serif; font-size: small;">-Peta Tematik (Peta Jaringan Jalan, Peta Jaringan Sungai, Peta Kemiringan Lereng, dll)</span></p><p class="MsoNormal" style="line-height: 115%;"><span style="font-family: Arial, sans-serif; font-size: small;">-Peta untuk Penelitian (Skripsi/Tesis/Desertasi)</span></p><ul><li>-Peta Lokasi Penelitian/Sampel Penelitian</li><li>-Peta Citra Satelit</li><li>-Peta Kontur</li><li>-Peta Topografi</li><li>-Peta Kemiringan Lereng</li><li>-Peta Curah Hujan</li><li>-Peta Jenis Tanah</li><li>-Peta Geologi</li><li>-Peta Penggunaan Lahan</li><li>-Peta Tutupan Lahan</li><li>-Peta DAS (Daerah Aliran Sungai)</li><li>-Peta Kepadatan Penduduk</li><li>-Peta Sebaran Fasilitas</li><li>-Peta Izin Usaha (SHP Complete untuk OSS RBA)</li><li>-Pengolahan Hasil Foto Udara Menggunakan Drone</li><li>-Dan lain-lain</li></ul><p>Kami juga melayani berbagai Pengolahan data spasial diantaranya:</p><ul><li>-Digitasi Peta</li><li>-Analisi Overlay (sesuai Pesanan)</li><li>-Perubahan Penggunaan/Tutupan Lahan</li><li>-Kemampuan Lahan</li><li>-Kesesuaian Lahan</li><li>-Potensi bencana (Longsor, Banjir, Tsunami, dll)</li><li>-Penentuan Lokasi Optimum</li><li>-Dan lain-lain</li></ul><p>Untuk pemesanan atau ingin konsultasi silahkan hubungi no WhatsApp kami: 0852-9897-2355 atau <a href="https://api.whatsapp.com/send?phone=+6285298972355&amp;text=Halo,%20saya%20ingin%20membuat%20peta" target="">klik disini</a></p><p><img src="https://i.imgur.com/zViMNc8.jpg" width="1512"></p>',
+                'gambar' => null,
+                'created_at' => '2021-11-24 07:46:26',
+                'updated_at' => '2022-02-21 06:05:03',
+            ],
+            [
+                'id' => 9,
+                'title' => 'Jasa Pembuatan Peta SHP Polygon untuk OSS RBA / SHP Complete',
+                'text' => '<p class="MsoNormal" style="text-align:justify;line-height:115%"><span style="font-family: &quot;Calibri Light&quot;, sans-serif; font-size: 12pt;">Kami menawarkan jasa pembuatan Peta Polygon format SHP (Shapefile)&nbsp;sebagai salah satu persyaratan dalam OSS-RBA atau Perizinan Berusaha yang Terintegrasi Secara Elektornik. SHP Polygon merupakan data yang berisikan informasi mengenai area dan lokasi dari usaha yang diajukan.</span></p><p class="MsoNormal" style="text-align:justify;line-height:115%"><span style="font-size:12.0pt;line-height:115%;font-family:&quot;Calibri Light&quot;,sans-serif">Sejak diresmikannya Undang-undang Cipta Kerja pada 2 November 2020, Pemerintah telah mengubah prosedur perizinan usaha menjadi <i>Risk Based Approach </i>(Pendekatan Perizinan Berbasis Risiko) yang dilakukan melalui suatu platform, yaitu <i>Online Single Submission </i>(Perizinan Daring Terpadu atau OSS). Sesuai dengan Peraturan Pemerintah Nomor 5 Tahun 2021 tentang Penyelenggaraan Perizinan Usaha Berbasis Risiko, system elektronik ini bertujuan untuk menyederhanakan dan mempercepat proses perizinan usaha.</span></p><p class="MsoNormal" style="text-align:justify;line-height:115%"><span style="font-family: &quot;Calibri Light&quot;, sans-serif; font-size: 12pt;">Salah satu persyaratan dalam OSS-RBA yaitu memasukkan bidang usaha (Shp Polygon). Shp polygon merupakan data yang berisikan informasi mengenai area dan lokasi dari usaha yang diajukan. Umumnya para pelaku usaha yang ingin mengajukan perzinan terkendala di data SHP Polygon.</span></p><p class="MsoNormal" style="text-align:justify;line-height:115%"><span style="font-family: &quot;Calibri Light&quot;, sans-serif; font-size: 12pt;">Dengan menggunakan jasa kami, anda akan mendapatkan berupa File SHP Polygon dengan Compress ZIP yang siap untuk di upload ke dashboard OSS-RBA. Proses pengerjaan yang cepat dan harga yang terjangkau. Kami telah melayani ratusan pesanan dari berbagai perusahaan dan UMKM yang ada di Indonesia.</span></p><p class="MsoNormal" style="text-align:justify;line-height:115%"><span style="font-size:12.0pt;line-height:115%;font-family:&quot;Calibri Light&quot;,sans-serif">Untuk pemesanan dapat menghungi WhatsApp kami 0852-9897-2355 atau <b><u><a href="https://api.whatsapp.com/send?phone=+6285298972355&amp;text=Halo,%20saya%20ingin%20membuat%20peta%20polygon" title="WA" target="_blank">klik disini</a></u></b></span></p><p><b>Langkah Kerja :</b></p><ol><li>Client memberikan informasi lokasi atau mengirim koorndinat lokasi usaha.</li><li>Proses pengerjaan membuat shp polygon sesusai dengan lokasi yag telah ditentukan.</li><li>Kami mengirimkan hasil gambar peta polygon untuk memastikan lokasi peta tersebut sudah sesuai.</li><li>Jika telah sesuai maka klien terlebih dahulu menyelesaikan pembayaran.</li><li>Setelah pembayaran selesai maka kami akan mengirimkan data shp polygon.</li></ol><p><b>Berikut adalah contoh peta polygon/shp polygon :</b></p><p><img src="https://i.imgur.com/vKHsyWk.jpg" width="1400"></p><p><img src="https://i.imgur.com/6VPLzsu.jpg" width="1511"></p><p>#</p><p>SHP POLYGON - PETA POLYGON - SHP POLYGON UNTUK SYARAT OSS RBA - PETA POLYGON UNTUK OSS - SHP COMPLETE - PETA POLYGON ONLINE - BERBASIS RESIKO BENCANA - JASA PEMBUATAN PETA POLYGON - OSS RBA - PETA IZIN USAHA</p>',
+                'gambar' => null,
+                'created_at' => '2022-01-18 19:37:48',
+                'updated_at' => '2024-06-11 16:35:35',
+            ],
+            [
+                'id' => 10,
+                'title' => 'Galeri Peta',
+                'text' => '<p class="MsoNormal"><b>Berikut ini adalah contoh peta yang pernah kami buat :</b></p><p class="MsoNormal"><i>(Untuk pemesanan silahkan kembali ke Beranda lalu menghubungi kontak yang tertera).</i> <b><a href="https://www.geomap.web.id/" title="Kembali Ke Beranda"><u>Kembali Ke Beranda</u></a></b></p><p class="MsoNormal"><b>PETA ADMINISTRASI</b></p><p class="MsoNormal"><img src="https://i.imgur.com/zzBjFjJ.jpg" width="1255"></p><p class="MsoNormal"><img src="https://i.imgur.com/pda5M2u.jpg" width="1255"></p><p class="MsoNormal"><img src="https://i.imgur.com/fgOlAnV.jpg" width="1255"></p><p class="MsoNormal"><b>PETA KEMIRINGAN LERENG</b></p><p class="MsoNormal"><img src="https://i.imgur.com/SYbnjqA.jpg" width="1255"></p><p class="MsoNormal"><b>PETA CURAH HUJAN</b></p><p><img src="https://i.imgur.com/zKv4lDJ.jpg" width="1255"></p><p class="MsoNormal"><b>PETA PENGGUNAAN LAHAN</b></p><p class="MsoNormal"><img src="https://i.imgur.com/1FMQVB7.jpg" width="1255"></p><p class="MsoNormal"><b>PETA JENIS TANAH</b></p><p class="MsoNormal"><img src="https://i.imgur.com/d2VuVlw.jpg" width="1255"></p><p class="MsoNormal"><b>PETA TOPOGRAFI</b></p><p class="MsoNormal"><img src="https://i.imgur.com/As0zE87.jpg" width="1256"></p><p class="MsoNormal"><b>PETA MORFOLOGI</b></p><p class="MsoNormal"><img src="https://i.imgur.com/0PHZgcH.jpg" width="1256"></p><p class="MsoNormal"><b>PETA ANALISIS KESESUAIAN LAHAN KOMODITI JAGUNG</b></p><p class="MsoNormal"><img src="https://i.imgur.com/nwWNS6E.jpg" width="1256"></p><p class="MsoNormal"><b>PETA ADMINISTRASI PENELITIAN</b></p><p class="MsoNormal"><img src="https://i.imgur.com/kUlcIis.jpg" width="1256"></p><p class="MsoNormal"><b>PETA CITRA</b></p><p class="MsoNormal"><img src="https://i.imgur.com/OstqwXz.jpg" width="1227"></p><p class="MsoNormal"><b>PETA KONTUR</b></p><p class="MsoNormal"><img src="https://i.imgur.com/PuuqQuo.jpg" width="1227"></p><p class="MsoNormal"><b>PETA PENGUKURAN LAHAN</b></p><p class="MsoNormal"><img src="https://i.imgur.com/r0ySoEg.jpg" width="1227"></p>',
+                'gambar' => null,
+                'created_at' => '2022-02-21 05:10:26',
+                'updated_at' => '2022-02-21 06:12:49',
+            ],
+            [
+                'id' => 13,
+                'title' => 'Jasa Pembuatan SHP Peta Tapak Proyek Amdalnet',
+                'text' => '<p class="MsoNormal" style="text-align: justify;"><b>Kami melayani jasa pembuatan SHP Peta Tapak Proyek Amdalnet</b></p><p class="MsoNormal" style="text-align: justify;">Aplikasi Amdalnet merupakan Sistem Informasi Dokumen Lingkungan Hidup berbasis Geospasial (WebGIS) yang berfungsi sebagai Pusat Pelayanan Digitalisasi Dokumen Lingkungan dan Proses Persetujuan Lingkungan. Amdalnet merupakan subsistem informasi dari OSS-RBA sehingga Sistem Informasi Dokumen Lingkungan Hidup Amdalnet&nbsp; harus terintegrasi dengan OSS-RBA BKPM melalui Hub OSS KLHK sesuai dengan amanah PP 22 Tahun 2021 tentang tentang Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup.</p><p class="MsoNormal" style="text-align: justify;">Proses persetujuan lingkungan ini sangat diperlukan oleh seluruh pemrakarsa&nbsp; dengan rencana usaha dan/kegiatan&nbsp; untuk tingkat risiko Rendah, Menengah Rendah, Menengah Tinggi dan Tinggi, dimana Persetujuan Lingkungan menjadi salah satu persyaratan dasar dalam pemenuhan perizinan berusaha atau persetujuan pemerintah.</p><p class="MsoNormal" style="text-align: justify;">Salah satu persyaratan dalam proses penepisan di Amdalnet yaitu memasukkan file SHP (shapefile) Tapak Proyek, file tersebut bisa dibuat menggunakan salahsatu&nbsp;<i>software</i>&nbsp;seperti ArcGis (Aplikasi Pemetaan) dan terkadan ini masih menjadi kendala bagi Masyarakat yang awam tentang aplikasi pemetaan.</p><p class="MsoNormal" style="text-align: justify;"><b>Kami dapat membantu melayani pembuatan file SHP Tapak Proyek sesuai dengan format Amdalnet yang berlaku. Informasi lebih lanjut dapat menghungi WhatsApp kami 0852-9897-2355 atau&nbsp;</b><b><u><a href="https://api.whatsapp.com/send?phone=+6285298972355&amp;text=Halo,%20saya%20ingin%20memesan%20SHP%20Peta%20Tapak%20Proyek%20Amdalnet" title="WA" target="_blank"><font color="#0000ff">klik disini</font></a></u></b></p><p><img src="https://i.imgur.com/BnZ8bId.jpeg" width="1170"></p><p><img src="https://i.imgur.com/eYm7Cys.jpeg" width="1169"></p><p>#</p><p>Peta Tapak - SHP Peta Tapak Proyek - Peta Tapak Proyek - Peta Tapak Proyek Amdalnet - Jasa Amdalnet - Contoh SHP Peta Tapak Proyek</p>',
+                'gambar' => null,
+                'created_at' => '2024-06-11 19:40:04',
+                'updated_at' => '2024-06-21 10:07:21',
+            ],
         ];
 
-        foreach ($posts as $i => $title) {
+        foreach ($blogs as $data) {
             Blog::create([
-                'title' => $title,
-                'slug' => Str::slug($title),
-                'text' => '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>',
-                'meta_description' => 'Artikel tentang ' . $title . ' oleh GeoMap.web.id — jasa pembuatan peta profesional.',
+                'id' => $data['id'],
+                'title' => $data['title'],
+                'slug' => Str::slug($data['title']),
+                'text' => $data['text'],
+                'gambar' => $data['gambar'],
+                'meta_description' => Str::limit(strip_tags($data['text']), 250),
                 'is_published' => true,
-                'published_at' => now()->subDays(15 - $i),
+                'published_at' => $data['created_at'],
+                'created_at' => $data['created_at'],
+                'updated_at' => $data['updated_at'],
             ]);
         }
     }
