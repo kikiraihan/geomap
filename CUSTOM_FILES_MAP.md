@@ -72,8 +72,7 @@
 
 | File | Keterangan |
 |------|-----------|
-| `resources/views/welcome.blade.php` | Landing page — **heavily customized** |
-| `resources/views/welcome_lama.blade.php` | Backup landing page lama |
+| `resources/views/welcome_lama.blade.php` | Landing page — **heavily customized** | 
 | `resources/views/dashboard.blade.php` | Dashboard admin — **customized** |
 | `resources/views/blog-form.blade.php` | Form blog editor |
 

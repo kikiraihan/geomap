@@ -7,18 +7,19 @@ use App\Http\Livewire\GuestBlogShow;
 use Illuminate\Support\Facades\Route;
 
 
-// guest
+// ini halaman landing harusnya pake resources/views/welcome_lama.blade.php tapi nanti bikinkan file controller sendiri dan file view landing sendiri yang dicopy dari welcome_lama . 
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+// tolong pertahankan path route serta hal2 lain terkait seo tapi kali ini gunakan blade dan controller laravel biasa. function2 interaktif gunakan javascript vanilla biasa
 Route::get('/blog', GuestBlog::class)
 ->name('guest.blog');
 Route::get('/blog/{id}', GuestBlogShow::class)
 ->name('guest.blog.show');
 
 
-// admin
+// admin tidak diperlukan lagi karena akan pindah ke filament admin panel
 // Route::get('/dashboard', function () {
 //         return view('dashboard');
 //     })->middleware(['auth'])->name('dashboard');
