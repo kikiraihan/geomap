@@ -122,6 +122,13 @@
 
     {{ $footer ?? '' }}
 
+    {{-- Floating WhatsApp Button --}}
+    <a href="https://api.whatsapp.com/send?phone=+6285298972355&text=Halo,%20saya%20ingin%20membuat%20peta" 
+       target="_blank" 
+       title="Hubungi Kami via WhatsApp"
+       class="fixed bottom-6 right-6 z-50 bg-accent text-white w-14 h-14 rounded-full shadow-lg hover-bg-accent hover:-translate-y-1 hover-glow-accent transition-all duration-300 flex items-center justify-center">
+        <i class="fab fa-whatsapp text-3xl"></i>
+    </a>
     
 </body>
 
