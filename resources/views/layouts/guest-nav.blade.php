@@ -13,25 +13,25 @@
                 <i class="text-white fas fa-bars"></i>
             </button>
         </div>
-        <div class="lg:flex flex-grow items-center bg-primary-dark lg:bg-transparent lg:shadow-none hidden fixed inset-0 z-[60] lg:static lg:h-auto h-screen flex-col justify-center" id="example-collapse-navbar">
+        <div class="lg:flex flex-grow items-center bg-primary-dark lg:bg-transparent lg:shadow-none hidden fixed lg:static inset-0 z-[60] h-screen lg:h-auto flex-col lg:flex-row justify-center lg:justify-end" id="example-collapse-navbar">
             <!-- Close button for mobile -->
             <button class="absolute top-6 right-6 text-white text-4xl block lg:hidden focus:outline-none" onclick="toggleNavbar('example-collapse-navbar')">
                 <i class="fas fa-times"></i>
             </button>
-            <ul class="flex flex-col lg:flex-row list-none lg:ml-auto items-center justify-center w-full gap-6 lg:gap-0 mt-8 lg:mt-0 px-8 lg:px-0">
+            <ul class="flex flex-col lg:flex-row list-none lg:ml-auto items-center justify-center lg:justify-end w-full lg:w-auto gap-6 lg:gap-0 mt-8 lg:mt-0 px-8 lg:px-0">
                 <li class="flex items-center w-full lg:w-auto justify-center">
                     <a class="text-white lg:hover:text-gray-300 px-3 py-4 lg:py-2 flex items-center text-xl lg:text-xs uppercase font-bold" href="https://www.instagram.com/geomap_web.id/">
-                        <i class="text-gray-300 fab fa-instagram text-3xl lg:text-lg leading-lg "></i>
+                        <i class="text-gray-300 lg:text-gray-300 lg:text-white fab fa-instagram text-3xl lg:text-lg leading-lg "></i>
                         <span class="lg:hidden inline-block ml-4">Instagram</span>
                     </a>
                 </li>
                 <li class="flex items-center w-full lg:w-auto mt-4 lg:mt-0 justify-center">
-                    <a href="{{ route('home') }}" style="transition: all 0.15s ease 0s;" class="w-full text-center lg:w-auto bg-white text-primary-dark hover-bg-accent hover:text-white active:bg-gray-100 text-lg lg:text-xs font-bold uppercase px-8 py-4 lg:px-4 lg:py-2 rounded-full lg:rounded shadow hover:shadow-md outline-none focus:outline-none lg:mr-1 lg:mb-0 lg:ml-3">
+                    <a href="{{ route('home') }}" style="transition: all 0.15s ease 0s;" class="w-full text-center lg:w-auto bg-white text-primary-dark hover-bg-accent lg:hover:bg-gray-100 hover:text-white lg:hover:text-gray-800 active:bg-gray-100 text-lg lg:text-xs font-bold uppercase px-8 py-4 lg:px-4 lg:py-2 rounded-full lg:rounded shadow hover:shadow-md outline-none focus:outline-none lg:mr-1 lg:mb-0 lg:ml-3">
                         Home
                     </a>
                 </li>
                 <li class="flex items-center w-full lg:w-auto mt-2 lg:mt-0 justify-center">
-                    <a href="{{ route('guest.blog') }}" style="transition: all 0.15s ease 0s;" class="w-full text-center lg:w-auto bg-white text-primary-dark hover-bg-accent hover:text-white active:bg-gray-100 text-lg lg:text-xs font-bold uppercase px-8 py-4 lg:px-4 lg:py-2 rounded-full lg:rounded shadow hover:shadow-md outline-none focus:outline-none lg:mr-1 lg:mb-0 lg:ml-3">
+                    <a href="{{ route('guest.blog') }}" style="transition: all 0.15s ease 0s;" class="w-full text-center lg:w-auto bg-white text-primary-dark hover-bg-accent lg:hover:bg-gray-100 hover:text-white lg:hover:text-gray-800 active:bg-gray-100 text-lg lg:text-xs font-bold uppercase px-8 py-4 lg:px-4 lg:py-2 rounded-full lg:rounded shadow hover:shadow-md outline-none focus:outline-none lg:mr-1 lg:mb-0 lg:ml-3">
                         Blog
                     </a>
                 </li>
