@@ -78,7 +78,7 @@ sudo apt install git -y
 ```bash
 # Clone project
 cd /var/www
-sudo git clone <REPO_URL> geomap
+sudo git clone https://github.com/kikiraihan/geomap.git geomap
 sudo chown -R $USER:$USER geomap
 cd geomap
 
