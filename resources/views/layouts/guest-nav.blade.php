@@ -1,6 +1,6 @@
 {{-- @props(['propName']) --}}
 
-<nav id="guest-navbar" class="top-0 fixed z-50 w-full flex flex-wrap items-center justify-between px-2 py-3 navbar-expand-lg transition-all duration-300 {{$warna}}">
+<nav id="guest-navbar" class="top-0 fixed z-50 w-full flex flex-wrap items-center justify-between px-2 py-2 navbar-expand-lg transition-all duration-300 {{$warna}}">
     <div class="container px-4 mx-auto flex flex-wrap items-center justify-between">
         <div class="w-full relative flex justify-between items-center lg:w-auto lg:static lg:block lg:justify-start">
             
@@ -53,7 +53,7 @@
             if (window.scrollY > 50) {
                 // --- Compact mode ---
                 navbar.classList.add("bg-primary-dark", "shadow-sm");
-                navbar.classList.remove("py-3");
+                navbar.classList.remove("py-2");
                 navbar.style.paddingTop = "4px";
                 navbar.style.paddingBottom = "4px";
 
@@ -73,7 +73,7 @@
             } else {
                 // --- Normal mode ---
                 navbar.classList.remove("shadow-sm", "bg-primary-dark");
-                navbar.classList.add("py-3");
+                navbar.classList.add("py-2");
                 navbar.style.paddingTop = "";
                 navbar.style.paddingBottom = "";
 
