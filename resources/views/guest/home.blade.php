@@ -314,11 +314,12 @@
                     <h2 class="text-4xl font-bold text-white">Proses Pemesanan</h2>
                 </div>
             </div>
-            <div class="md:px-40 mt-12 relative">
-                <!-- Timeline vertical line -->
-                <div class="timeline-line hidden md:block" style="left: 50%; transform: translateX(-50%);"></div>
+            <div class="md:px-12 lg:px-40 mt-12 relative">
                 
                 <ul class="list-none mt-6 relative">
+                    <!-- Timeline vertical line -->
+                    <div class="timeline-line hidden md:block" style="left: 20px;"></div>
+                    
                     @foreach ([
                         'Client berkonsultasi tentang peta yang akan dibuat.',
                         'Admin akan mengirimkan contoh peta kepada client atau client mengirimkan contoh peta kepada operator.',
@@ -328,24 +329,25 @@
                         'Peta atau data dikirimkan kepada client (jenis file yang dikirim berupa file JPEG, PDF, SHP dan lain-lain atau disesuaikan dengan kebutuhan client)',
                         'Jika peta atau data yang dikirimkan belum sesuai maka client dapat mengajukan revisi hingga sesuai.',
                     ] as $key=>$item)
-                    <li class="py-4 relative w-full md:w-1/2 {{ $key % 2 == 0 ? 'md:pr-12 md:ml-0 md:text-right' : 'md:pl-12 md:ml-auto md:text-left' }}" data-aos="{{ $key % 2 == 0 ? 'fade-right' : 'fade-left' }}" data-aos-delay="{{ $key * 100 }}">
+                    <li class="py-4 relative w-full md:pl-16 text-left" data-aos="fade-up" data-aos-delay="{{ min($key * 100, 600) }}">
+                        <!-- Timeline dot desktop -->
+                        <div class="hidden md:flex absolute top-10 items-center justify-center w-8 h-8 rounded-full bg-accent border-4 border-primary-dark z-10 text-white font-bold text-sm shadow-lg" style="left: 21px; transform: translateX(-50%);">
+                            {{ $key+1 }}
+                        </div>
+                        
                         <div class="glass-card-dark p-6 rounded-lg shadow-lg relative glow-accent hover-glow-accent" style="transition: all 0.3s ease;">
-                            <!-- Timeline dot -->
-                            <div class="absolute top-6 {{ $key % 2 == 0 ? '-right-4 md:-right-4' : '-left-4 md:-left-4' }} hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-accent border-4 border-primary-dark z-10 text-white font-bold text-sm shadow-lg" style="{{ $key % 2 == 0 ? 'transform: translateX(50%);' : 'transform: translateX(-50%);' }}">
-                                {{ $key+1 }}
-                            </div>
                             <!-- Mobile dot -->
                             <div class="md:hidden inline-block mb-3 px-3 py-1 bg-accent text-white rounded-full text-xs font-bold">
                                 Langkah {{ $key+1 }}
                             </div>
-                            <h4 class="text-gray-200 font-light leading-relaxed">
+                            <h4 class="text-gray-200 font-light leading-relaxed mb-0">
                                 {{$item}}
                             </h4>
                         </div>
                     </li>
                     @endforeach
                 </ul>
-                <div class="text-center mt-16" data-aos="zoom-in">
+                <div class="text-center mt-16 relative z-10" data-aos="zoom-in">
                     <p class="text-lg leading-relaxed mt-4 mb-4 text-gray-400 font-light">
                         Untuk proses negosiasi dan pemesanan, jangan sungkan untuk sekedar bertanya melalui no WhatsApp 0852-9897-2355 atau klik link dibawah ini :
                     </p>
