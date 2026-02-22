@@ -15,7 +15,7 @@
                     Salam teknokrat
                 </h5>
                 <div class="mt-6">
-                    <a href="https://www.instagram.com/geomap_web.id/" class="bg-white text-purple-400 shadow-lg font-normal h-10 w-10 items-center justify-center align-center rounded-full outline-none focus:outline-none mr-2 p-3" type="button">
+                    <a href="https://www.instagram.com/geomap_web.id/" target="_blank" class="bg-white text-purple-400 shadow-lg font-normal items-center justify-center align-center rounded-full outline-none focus:outline-none mr-2" type="button">
                         <i class="flex fab fa-instagram"></i>
                     </a>
                     @geomap_web.id
