@@ -16,7 +16,7 @@ class AdminSeeder extends Seeder
             ['email' => 'admin@geomap.web.id'],
             [
                 'name' => 'Admin GeoMap',
-                'password' => bcrypt('password'),
+                'password' => bcrypt('geomapf25'),
             ]
         );
     }
