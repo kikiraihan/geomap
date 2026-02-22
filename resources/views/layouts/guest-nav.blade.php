@@ -4,9 +4,9 @@
     <div class="container px-4 mx-auto flex flex-wrap items-center justify-between">
         <div class="w-full relative flex justify-between lg:w-auto lg:static lg:block lg:justify-start">
             
-            <a class="text-sm font-bold leading-relaxed inline-block mr-4 py-2 whitespace-no-wrap uppercase text-white transition-all duration-300" href="{{ route('home') }}">
-                <img id="nav-logo" src="{{ asset('logo-geomap.jpeg') }}" style="width: 120pt;" class="rounded-lg transition-all duration-300 inline-block align-baseline"> 
-                <span id="nav-text" class="ml-1 transition-all duration-300 inline-block align-baseline origin-bottom-left">.web.id</span>
+            <a class="text-sm font-bold leading-relaxed inline-flex flex-col items-end mr-4 py-2 whitespace-no-wrap uppercase text-white transition-all duration-300" href="{{ route('home') }}">
+                <img id="nav-logo" src="{{ asset('logo-geomap.jpeg') }}" style="width: 120pt;" class="rounded-lg transition-all duration-300 block"> 
+                <span id="nav-text" class="transition-all duration-300 overflow-hidden max-w-[100px] opacity-100 text-[10px] tracking-widest mt-0.5">.web.id</span>
             </a>
             
             <button class="cursor-pointer text-xl leading-none px-3 py-1 border border-solid border-transparent rounded bg-transparent block lg:hidden outline-none focus:outline-none" type="button" onclick="toggleNavbar('example-collapse-navbar')">
@@ -64,18 +64,22 @@
                 navbar.classList.remove("py-3");
                 
                 navLogo.style.width = "90pt"; // Shrink logo
-                
-                navText.classList.add("scale-0", "opacity-0", "w-0", "ml-0"); // Hide text with transition
-                navText.classList.remove("ml-1");
+
+                // Hide .web.id text
+                navText.style.maxWidth = "0";
+                navText.style.opacity = "0";
+                navText.style.overflow = "hidden";
             } else {
                 // When at top: original padding, full logo, show text
                 navbar.classList.remove("shadow-sm", "bg-primary-dark", "py-1");
                 navbar.classList.add("py-3");
                 
                 navLogo.style.width = "120pt"; // Restore logo
-                
-                navText.classList.remove("scale-0", "opacity-0", "w-0", "ml-0"); // Restore text
-                navText.classList.add("ml-1");
+
+                // Show .web.id text
+                navText.style.maxWidth = "100px";
+                navText.style.opacity = "1";
+                navText.style.overflow = "visible";
                 
                 // If it originally had a background color variable applied, re-apply it
                 if (defaultColor) {
