@@ -97,7 +97,7 @@
                         <nav class="flex text-sm text-gray-500 mb-8 font-medium" aria-label="Breadcrumb">
                           <ol class="inline-flex items-center space-x-1 md:space-x-3">
                             <li class="inline-flex items-center">
-                              <a href="{{ route('guest.home') }}" class="hover:text-accent transition-colors">Home</a>
+                              <a href="{{ route('home') }}" class="hover:text-accent transition-colors">Home</a>
                             </li>
                             <li>
                               <div class="flex items-center">
