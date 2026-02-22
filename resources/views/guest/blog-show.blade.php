@@ -99,7 +99,7 @@
     <x-slot name="scripthalaman">
     </x-slot>
 
-    <div class="pt-24 pb-12 bg-white min-h-screen overflow-x-hidden">
+    <div class="pt-24 pb-12 bg-white min-h-screen">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
                 
@@ -108,18 +108,18 @@
                     <article class="max-w-[800px] mx-auto">
                         
                         {{-- Breadcrumb --}}
-                        <nav class="flex text-sm text-gray-500 mb-8 font-medium w-full overflow-hidden" aria-label="Breadcrumb">
-                          <ol class="flex flex-wrap items-center gap-y-2 space-x-2 w-full">
+                        <nav class="flex text-sm text-gray-500 mt-8 mb-8 font-medium w-full" aria-label="Breadcrumb">
+                          <ol class="flex items-center space-x-2 w-full min-w-0">
                             <li class="flex-shrink-0">
                               <a href="{{ route('home') }}" class="hover:text-accent transition-colors">Home</a>
                             </li>
-                            <li class="flex-shrink-0 flex items-center space-x-2">
-                              <i class="fas fa-chevron-right text-[10px] opacity-50"></i>
+                            <li class="flex-shrink-0 flex items-center">
+                              <i class="fas fa-chevron-right text-[10px] mx-2 opacity-50"></i>
                               <a href="{{ route('guest.blog') }}" class="hover:text-accent transition-colors">Blog</a>
                             </li>
-                            <li aria-current="page" class="flex-shrink-0 flex items-center space-x-2 min-w-0 max-w-full">
-                              <i class="fas fa-chevron-right text-[10px] opacity-50 flex-shrink-0"></i>
-                              <span class="text-gray-400 truncate max-w-[200px] sm:max-w-xs">{{ $blog->title }}</span>
+                            <li class="flex items-center min-w-0" aria-current="page">
+                              <i class="fas fa-chevron-right text-[10px] mx-2 opacity-50 flex-shrink-0"></i>
+                              <span class="text-gray-400 truncate block">{{ $blog->title }}</span>
                             </li>
                           </ol>
                         </nav>

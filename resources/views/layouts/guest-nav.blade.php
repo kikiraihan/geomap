@@ -1,6 +1,6 @@
 {{-- @props(['propName']) --}}
 
-<nav class="top-0 absolute z-50 w-full flex flex-wrap items-center justify-between px-2 py-3 navbar-expand-lg {{$warna}}">
+<nav id="guest-navbar" class="top-0 fixed z-50 w-full flex flex-wrap items-center justify-between px-2 py-3 navbar-expand-lg transition-all duration-300 {{$warna}}">
     <div class="container px-4 mx-auto flex flex-wrap items-center justify-between">
         <div class="w-full relative flex justify-between lg:w-auto lg:static lg:block lg:justify-start">
             
@@ -48,4 +48,27 @@
         document.getElementById(collapseID).classList.toggle("hidden");
         document.getElementById(collapseID).classList.toggle("block");
     }
+
+    // Add sticky behavior on scroll
+    document.addEventListener("DOMContentLoaded", function () {
+        const navbar = document.getElementById("guest-navbar");
+        const defaultColor = "{{$warna}}";
+        
+        window.addEventListener("scroll", function () {
+            if (window.scrollY > 50) {
+                // When scrolled, always ensure it has a dark background and shadow
+                navbar.classList.add("bg-primary-dark", "shadow-lg", "py-2");
+                navbar.classList.remove("py-3");
+            } else {
+                // When at top, remove the scrolling styles
+                navbar.classList.remove("shadow-lg", "bg-primary-dark", "py-2");
+                navbar.classList.add("py-3");
+                
+                // If it originally had a background color variable applied, re-apply it
+                if (defaultColor) {
+                    navbar.classList.add(defaultColor);
+                }
+            }
+        });
+    });
 </script>
