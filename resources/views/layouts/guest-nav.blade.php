@@ -2,9 +2,9 @@
 
 <nav id="guest-navbar" class="top-0 fixed z-50 w-full flex flex-wrap items-center justify-between px-2 py-3 navbar-expand-lg transition-all duration-300 {{$warna}}">
     <div class="container px-4 mx-auto flex flex-wrap items-center justify-between">
-        <div class="w-full relative flex justify-between lg:w-auto lg:static lg:block lg:justify-start">
+        <div class="w-full relative flex justify-between items-center lg:w-auto lg:static lg:block lg:justify-start">
             
-            <a class="text-sm font-bold leading-relaxed inline-flex flex-col items-end mr-4 py-2 whitespace-no-wrap uppercase text-white transition-all duration-300" href="{{ route('home') }}">
+            <a id="nav-logo-link" class="text-sm font-bold leading-relaxed inline-flex flex-col items-end mr-4 py-2 whitespace-no-wrap uppercase text-white transition-all duration-300" href="{{ route('home') }}">
                 <img id="nav-logo" src="{{ asset('logo-geomap.jpeg') }}" style="width: 120pt;" class="rounded-lg transition-all duration-300 block"> 
                 <span id="nav-text" class="transition-all duration-300 overflow-hidden max-w-[100px] opacity-100 text-[10px] tracking-widest mt-0.5">.web.id</span>
             </a>
@@ -21,16 +21,8 @@
                         <span class="lg:hidden inline-block ml-2">Instagram</span>
                     </a>
                 </li>
-                {{-- 
                 <li class="flex items-center">
-                    <a class="lg:text-white lg:hover:text-gray-300 text-gray-800 px-3 py-4 lg:py-2 flex items-center text-xs uppercase font-bold" href="#pablo">
-                        <i class="lg:text-gray-300 text-gray-500 fab fa-whatsapp text-lg leading-lg "></i>
-                        <span class="lg:hidden inline-block ml-2">Whatsapp</span>
-                    </a>
-                </li> 
-                --}}
-                <li class="flex items-center">
-                    <a href="{{ route('home') }}" style="transition: all 0.15s ease 0s;" class="bg-white text-gray-800 active:bg-gray-100 text-xs font-bold uppercase px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none lg:mr-1 lg:mb-0 ml-3 mb-3" >
+                    <a href="{{ route('home') }}" style="transition: all 0.15s ease 0s;" class="bg-white text-gray-800 active:bg-gray-100 text-xs font-bold uppercase px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none lg:mr-1 lg:mb-0 ml-3 mb-3">
                         Home
                     </a>
                 </li>
@@ -50,38 +42,55 @@
         document.getElementById(collapseID).classList.toggle("block");
     }
 
-    // Add sticky behavior on scroll
     document.addEventListener("DOMContentLoaded", function () {
         const navbar = document.getElementById("guest-navbar");
+        const navLogoLink = document.getElementById("nav-logo-link");
         const navLogo = document.getElementById("nav-logo");
         const navText = document.getElementById("nav-text");
         const defaultColor = "{{$warna}}";
         
         window.addEventListener("scroll", function () {
             if (window.scrollY > 50) {
-                // When scrolled: background dark, thinner py, smaller logo, hide text
-                navbar.classList.add("bg-primary-dark", "shadow-sm", "py-1");
+                // --- Compact mode ---
+                navbar.classList.add("bg-primary-dark", "shadow-sm");
                 navbar.classList.remove("py-3");
+                navbar.style.paddingTop = "4px";
+                navbar.style.paddingBottom = "4px";
+
+                // Shrink logo
+                navLogo.style.width = "80pt";
                 
-                navLogo.style.width = "90pt"; // Shrink logo
+                // Switch from stacked (flex-col) to inline (flex-row) so logo + nav items are vertically centered
+                navLogoLink.classList.remove("flex-col", "items-end", "py-2");
+                navLogoLink.classList.add("flex-row", "items-center", "py-0");
 
                 // Hide .web.id text
                 navText.style.maxWidth = "0";
                 navText.style.opacity = "0";
                 navText.style.overflow = "hidden";
+                navText.style.marginTop = "0";
+                navText.style.marginLeft = "0";
             } else {
-                // When at top: original padding, full logo, show text
-                navbar.classList.remove("shadow-sm", "bg-primary-dark", "py-1");
+                // --- Normal mode ---
+                navbar.classList.remove("shadow-sm", "bg-primary-dark");
                 navbar.classList.add("py-3");
-                
-                navLogo.style.width = "120pt"; // Restore logo
+                navbar.style.paddingTop = "";
+                navbar.style.paddingBottom = "";
+
+                // Restore logo
+                navLogo.style.width = "120pt";
+
+                // Switch back to stacked (flex-col) layout
+                navLogoLink.classList.remove("flex-row", "items-center", "py-0");
+                navLogoLink.classList.add("flex-col", "items-end", "py-2");
 
                 // Show .web.id text
                 navText.style.maxWidth = "100px";
                 navText.style.opacity = "1";
                 navText.style.overflow = "visible";
+                navText.style.marginTop = "0.125rem";
+                navText.style.marginLeft = "";
                 
-                // If it originally had a background color variable applied, re-apply it
                 if (defaultColor) {
                     navbar.classList.add(defaultColor);
                 }
