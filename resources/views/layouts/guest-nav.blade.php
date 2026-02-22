@@ -1,5 +1,11 @@
 {{-- @props(['propName']) --}}
-
+<style>
+    @media (max-width: 1023px) {
+        #example-collapse-navbar {
+            background-color: var(--primary-dark);
+        }
+    }
+</style>
 <nav id="guest-navbar" class="top-0 fixed z-50 w-full flex flex-wrap items-center justify-between px-2 py-2 navbar-expand-lg transition-all duration-300 {{$warna}}" style="max-width:100vw;">
     <div class="container px-4 mx-auto flex flex-wrap items-center justify-between w-full">
         <div class="w-full relative flex justify-between items-center lg:w-auto lg:static lg:block lg:justify-start overflow-hidden">
@@ -13,7 +19,7 @@
                 <i class="text-white fas fa-bars"></i>
             </button>
         </div>
-        <div class="lg:flex flex-grow items-center bg-primary-dark lg:bg-transparent lg:shadow-none hidden fixed lg:static inset-0 z-[60] h-screen lg:h-auto flex-col lg:flex-row justify-center lg:justify-end" id="example-collapse-navbar">
+        <div class="lg:flex flex-grow items-center lg:bg-transparent lg:shadow-none hidden fixed lg:static inset-0 z-[60] h-screen lg:h-auto flex-col lg:flex-row justify-center lg:justify-end" id="example-collapse-navbar">
             <!-- Close button for mobile -->
             <button class="absolute top-6 right-6 text-white text-4xl block lg:hidden focus:outline-none" onclick="toggleNavbar('example-collapse-navbar')">
                 <i class="fas fa-times"></i>
