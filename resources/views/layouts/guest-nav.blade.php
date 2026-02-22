@@ -4,8 +4,9 @@
     <div class="container px-4 mx-auto flex flex-wrap items-center justify-between">
         <div class="w-full relative flex justify-between lg:w-auto lg:static lg:block lg:justify-start">
             
-            <a class="text-sm font-bold leading-relaxed inline-block mr-4 py-2 whitespace-no-wrap uppercase text-white" href="{{ route('home') }}">
-                <img src="{{ asset('logo-geomap.jpeg') }}" width="120pt" class="rounded-lg"> .web.id
+            <a class="text-sm font-bold leading-relaxed inline-block mr-4 py-2 whitespace-no-wrap uppercase text-white transition-all duration-300" href="{{ route('home') }}">
+                <img id="nav-logo" src="{{ asset('logo-geomap.jpeg') }}" style="width: 120pt;" class="rounded-lg transition-all duration-300 inline-block align-baseline"> 
+                <span id="nav-text" class="ml-1 transition-all duration-300 inline-block align-baseline origin-bottom-left">.web.id</span>
             </a>
             
             <button class="cursor-pointer text-xl leading-none px-3 py-1 border border-solid border-transparent rounded bg-transparent block lg:hidden outline-none focus:outline-none" type="button" onclick="toggleNavbar('example-collapse-navbar')">
@@ -52,17 +53,29 @@
     // Add sticky behavior on scroll
     document.addEventListener("DOMContentLoaded", function () {
         const navbar = document.getElementById("guest-navbar");
+        const navLogo = document.getElementById("nav-logo");
+        const navText = document.getElementById("nav-text");
         const defaultColor = "{{$warna}}";
         
         window.addEventListener("scroll", function () {
             if (window.scrollY > 50) {
-                // When scrolled, always ensure it has a dark background and shadow
-                navbar.classList.add("bg-primary-dark", "shadow-lg", "py-2");
+                // When scrolled: background dark, thinner py, smaller logo, hide text
+                navbar.classList.add("bg-primary-dark", "shadow-sm", "py-1");
                 navbar.classList.remove("py-3");
+                
+                navLogo.style.width = "90pt"; // Shrink logo
+                
+                navText.classList.add("scale-0", "opacity-0", "w-0", "ml-0"); // Hide text with transition
+                navText.classList.remove("ml-1");
             } else {
-                // When at top, remove the scrolling styles
-                navbar.classList.remove("shadow-lg", "bg-primary-dark", "py-2");
+                // When at top: original padding, full logo, show text
+                navbar.classList.remove("shadow-sm", "bg-primary-dark", "py-1");
                 navbar.classList.add("py-3");
+                
+                navLogo.style.width = "120pt"; // Restore logo
+                
+                navText.classList.remove("scale-0", "opacity-0", "w-0", "ml-0"); // Restore text
+                navText.classList.add("ml-1");
                 
                 // If it originally had a background color variable applied, re-apply it
                 if (defaultColor) {
