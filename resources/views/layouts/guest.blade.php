@@ -106,6 +106,8 @@
             left: 20px;
             opacity: 0.5;
         }
+
+        /* Pulse Glow Animation */
     </style>
 
     {{ $stylehalaman ?? '' }}
@@ -126,8 +128,16 @@
     <a href="https://api.whatsapp.com/send?phone=+6285298972355&text=Halo,%20saya%20ingin%20membuat%20peta" 
        target="_blank" 
        title="Hubungi Kami via WhatsApp"
-       class="fixed bottom-6 right-6 z-50 bg-accent text-white w-14 h-14 rounded-full shadow-lg hover-bg-accent hover:-translate-y-1 hover-glow-accent transition-all duration-300 flex items-center justify-center">
-        <i class="fab fa-whatsapp text-3xl"></i>
+       class="fixed bottom-6 right-6 z-50 flex items-center justify-center group hover:scale-110 transition-transform duration-300">
+        <!-- Pulse Indicator -->
+        <span class="absolute top-0 right-0 flex h-4 w-4 transform -translate-y-1 translate-x-1">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-4 w-4 bg-red-500 border border-white"></span>
+        </span>
+        <!-- Button -->
+        <div class="bg-accent text-white w-14 h-14 rounded-full shadow-xl flex items-center justify-center">
+            <i class="fab fa-whatsapp text-3xl"></i>
+        </div>
     </a>
     
 </body>
