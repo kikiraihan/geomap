@@ -247,8 +247,54 @@
         </div>
     </section>
 
+    {{-- Section: Blog Terbaru --}}
+    <section class="py-20" style="background-color: var(--bg-main);">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-wrap justify-center text-center mb-12" data-aos="fade-down">
+                <div class="w-full lg:w-6/12 px-4">
+                    <h2 class="text-4xl font-bold text-primary-dark">Artikel Terbaru</h2>
+                    <p class="text-lg leading-relaxed mt-4 text-body font-light">
+                        Baca artikel, portofolio, dan proses pekerjaan kami.
+                    </p>
+                </div>
+            </div>
 
-    
+            @if($latestBlogs->isNotEmpty())
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach ($latestBlogs as $key => $post)
+                <a href="{{ route('guest.blog.show', ['id' => $post->id]) }}" 
+                   data-aos="fade-up" data-aos-delay="{{ $key * 100 }}"
+                   class="cursor-pointer flex group">
+                    <div class="glass-card flex flex-col justify-between w-full rounded-lg overflow-hidden transition-all duration-300 border border-secondary-brown border-opacity-10 shadow-lg hover-glow-accent">
+                        <img alt="{{ $post->title }}" src="{{ $post->gambar_url }}" class="w-full h-48 object-cover object-center">
+                        <div class="p-5 flex-grow flex flex-col justify-between">
+                            <h3 class="text-primary-dark font-bold text-lg mb-3 leading-snug">
+                                {{ $post->title }}
+                            </h3>
+                            <div class="flex justify-between items-center mt-auto pt-3 border-t border-secondary-brown border-opacity-10">
+                                <span class="text-sm font-light text-body opacity-70">
+                                    <i class="far fa-calendar-alt mr-1 text-accent"></i>
+                                    {{ $post->updated_at->locale('id')->diffForHumans() }}
+                                </span>
+                                <span class="text-accent text-sm font-semibold group-hover:underline">
+                                    Baca →
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                @endforeach
+            </div>
+            @endif
+
+            <div class="text-center mt-12" data-aos="zoom-in">
+                <a href="{{ route('guest.blog') }}"
+                   class="bg-secondary-brown text-accent hover-bg-accent hover:text-white font-bold uppercase px-8 py-3 rounded-md shadow-lg hover-glow-accent outline-none border border-secondary-brown transition-all duration-300">
+                    Lihat Semua Artikel
+                </a>
+            </div>
+        </div>
+    </section>
 
     <section class="pt-20 pb-48 bg-alt">
         <div class="container mx-auto px-4">

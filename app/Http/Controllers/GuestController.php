@@ -12,7 +12,12 @@ class GuestController extends Controller
      */
     public function home()
     {
-        return view('guest.home');
+        $latestBlogs = Blog::published()
+            ->orderBy('updated_at', 'DESC')
+            ->take(3)
+            ->get();
+
+        return view('guest.home', compact('latestBlogs'));
     }
 
     /**
