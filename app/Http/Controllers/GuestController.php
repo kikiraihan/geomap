@@ -40,6 +40,13 @@ class GuestController extends Controller
         $blog = Blog::findOrFail($id);
         $plain = Str::limit(strip_tags($blog->text), 250);
 
-        return view('guest.blog-show', compact('blog', 'plain'));
+        // Get recent related blogs for sidebar and footer CTA
+        $recentBlogs = Blog::published()
+            ->where('id', '!=', $id)
+            ->orderBy('updated_at', 'DESC')
+            ->take(3)
+            ->get();
+
+        return view('guest.blog-show', compact('blog', 'plain', 'recentBlogs'));
     }
 }
