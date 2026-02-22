@@ -21,10 +21,9 @@
     <meta property="og:site_name" content="GeoMap.web.id" />
 
     <link rel="shortcut icon" href="{{ asset('grid-3x3.svg') }}" />
-    <link rel="apple-touch-icon" sizes="76x76" href="{{ asset('astem/img/apple-icon.png')}}" />
-    <link rel="stylesheet" href="{{ asset('astem/vendor/css/all.min.css') }}" />
 
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
     
     <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet">
     
