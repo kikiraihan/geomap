@@ -22,6 +22,9 @@
             .prose-geomap {
                 color: #2F2A28; /* Body text color */
                 font-family: 'Inter', system-ui, -apple-system, sans-serif;
+                overflow-wrap: break-word;
+                word-wrap: break-word;
+                word-break: break-word;
             }
             .prose-geomap p {
                 font-size: 1.125rem; /* 18px */
@@ -72,12 +75,23 @@
                 padding: 1rem 1.5rem;
                 border-radius: 0 0.5rem 0.5rem 0;
             }
-            .prose-geomap img {
+            .prose-geomap img, .prose-geomap iframe, .prose-geomap video {
                 max-width: 100%;
                 height: auto;
                 border-radius: 0.5rem;
                 margin: 2rem auto;
                 box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+            .prose-geomap pre {
+                max-width: 100%;
+                overflow-x: auto;
+                white-space: pre-wrap;
+            }
+            .prose-geomap table {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                display: block;
             }
         </style>
     </x-slot>
@@ -85,7 +99,7 @@
     <x-slot name="scripthalaman">
     </x-slot>
 
-    <div class="pt-24 pb-12 bg-white min-h-screen">
+    <div class="pt-24 pb-12 bg-white min-h-screen overflow-x-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
                 
@@ -94,22 +108,18 @@
                     <article class="max-w-[800px] mx-auto">
                         
                         {{-- Breadcrumb --}}
-                        <nav class="flex text-sm text-gray-500 mb-8 font-medium" aria-label="Breadcrumb">
-                          <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                            <li class="inline-flex items-center">
+                        <nav class="flex text-sm text-gray-500 mb-8 font-medium w-full overflow-hidden" aria-label="Breadcrumb">
+                          <ol class="flex flex-wrap items-center gap-y-2 space-x-2 w-full">
+                            <li class="flex-shrink-0">
                               <a href="{{ route('home') }}" class="hover:text-accent transition-colors">Home</a>
                             </li>
-                            <li>
-                              <div class="flex items-center">
-                                <i class="fas fa-chevron-right text-[10px] mx-2 opacity-50"></i>
-                                <a href="{{ route('guest.blog') }}" class="hover:text-accent transition-colors">Blog</a>
-                              </div>
+                            <li class="flex-shrink-0 flex items-center space-x-2">
+                              <i class="fas fa-chevron-right text-[10px] opacity-50"></i>
+                              <a href="{{ route('guest.blog') }}" class="hover:text-accent transition-colors">Blog</a>
                             </li>
-                            <li aria-current="page">
-                              <div class="flex items-center">
-                                <i class="fas fa-chevron-right text-[10px] mx-2 opacity-50"></i>
-                                <span class="text-gray-400 truncate max-w-[150px] sm:max-w-xs">{{ $blog->title }}</span>
-                              </div>
+                            <li aria-current="page" class="flex-shrink-0 flex items-center space-x-2 min-w-0 max-w-full">
+                              <i class="fas fa-chevron-right text-[10px] opacity-50 flex-shrink-0"></i>
+                              <span class="text-gray-400 truncate max-w-[200px] sm:max-w-xs">{{ $blog->title }}</span>
                             </li>
                           </ol>
                         </nav>
@@ -158,7 +168,7 @@
                                 </button>
                                 <button onclick="copyLink()" id="copyBtn" class="w-10 h-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-600 flex items-center justify-center transition-colors border border-gray-200 relative group" title="Salin Link">
                                     <i class="fas fa-link text-lg"></i>
-                                    <span id="copyTooltip" class="absolute -top-8 scale-0 transition-transform bg-gray-800 text-white text-xs px-2 py-1 rounded">Disalin</span>
+                                    <span id="copyTooltip" class="absolute -top-10 left-1/2 transform -translate-x-1/2 scale-0 transition-transform bg-gray-800 text-white text-xs px-2 py-1 rounded whitespace-nowrap z-50">Disalin</span>
                                 </button>
                             </div>
                         </div>
