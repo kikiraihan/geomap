@@ -14,26 +14,26 @@
     <x-slot name="scripthalaman">
     </x-slot>
 
-    <div class="relative pt-16 pb-32 flex content-center items-center justify-center" style="min-height: 75vh;">
+    <div class="relative pt-16 pb-32 flex content-center items-center justify-center overflow-hidden" style="min-height: 75vh;">
         <div class="absolute top-0 w-full h-full bg-center bg-cover"
-            style='background-image: url("{{asset('/images/landing.jpg')}}");'>
-            <span id="blackOverlay" class="w-full h-full absolute opacity-75 bg-black"></span>
+            style='background-image: url("{{asset('/images/landing.jpg')}}"); transform: scale(1.05); animation: zoomIn 20s ease-out forwards; @keyframes zoomIn { to { transform: scale(1) } }'>
+            <span id="blackOverlay" class="w-full h-full absolute opacity-90 bg-primary-dark"></span>
+            <div class="map-grid-overlay"></div>
         </div>
-        <div class="container relative mx-auto">
+        <div class="container relative mx-auto" data-aos="zoom-out" data-aos-duration="1500">
             <div class="items-center flex flex-wrap">
                 <div class="w-full lg:w-8/12 px-4 ml-auto mr-auto text-center">
                     <div>
-                        <h1 class="text-white font-semibold text-5xl">
+                        <h1 class="text-white font-bold text-5xl tracking-tight">
                             Jasa Pembuatan Peta
                         </h1>
-                        <p class="mt-4 text-lg text-gray-300">
-                            Selamat datang di GeoMap, <br>
+                        <p class="mt-4 text-lg text-gray-300 font-light">
+                            Selamat datang di <span class="text-accent font-semibold">GeoMap</span>, <br>
                             Mulai buat Peta Anda Sekarang Juga
                         </p>
                         <div class="flex items-center justify-center mt-12">
                             <a href="https://api.whatsapp.com/send?phone=+6285298972355&text=Halo,%20saya%20ingin%20membuat%20peta"
-                                class="text-lg bg-green-500 text-gray-100 active:bg-gray-100 text-xs font-bold uppercase px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none lg:mr-1 lg:mb-0 ml-3 mb-3"
-                                style="transition: all 0.15s ease 0s;"
+                                class="text-lg bg-accent text-white hover-bg-accent font-bold uppercase px-8 py-3 rounded-md shadow-lg hover-glow-accent outline-none focus:outline-none lg:mr-1 lg:mb-0 ml-3 mb-3 border border-accent"
                                 >
                                 Hubungi Kami
                             </a>
@@ -46,54 +46,48 @@
             style="height: 70px; transform: translateZ(0px);">
             <svg class="absolute bottom-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg"
                 preserveAspectRatio="none" version="1.1" viewBox="0 0 2560 100" x="0" y="0">
-                <polygon class="text-gray-300 fill-current" points="2560 0 2560 100 0 100"></polygon>
+                <polygon style="fill: var(--bg-main);" points="2560 0 2560 100 0 100"></polygon>
             </svg>
         </div>
     </div>
     
-    <section class="pb-20 bg-gray-300 -mt-24">
+    <section class="pb-20 -mt-24" style="background-color: var(--bg-main);">
         <div class="container mx-auto px-4">
             <div class="flex flex-wrap">
-                <div class="lg:pt-12 pt-6 w-full md:w-4/12 px-4 text-center">
-                    <div
-                        class="relative flex flex-col min-w-0 break-words bg-white w-full mb-8 shadow-lg rounded-lg">
+                <div class="lg:pt-12 pt-6 w-full md:w-4/12 px-4 text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="glass-card hover-glow-accent relative flex flex-col min-w-0 break-words w-full mb-8 rounded-lg outline-none">
                         <div class="px-4 py-5 flex-auto">
-                            <div
-                                class="text-white p-3 text-center inline-flex items-center justify-center w-12 h-12 mb-5 shadow-lg rounded-full bg-red-400">
+                            <div class="text-accent p-3 text-center inline-flex items-center justify-center w-12 h-12 mb-5 shadow-lg rounded-full bg-secondary-brown border border-accent border-opacity-30">
                                 <i class="fas fa-award"></i>
                             </div>
-                            <h6 class="text-xl font-semibold">Kerja Cepat & Profesional</h6>
-                            <p class="mt-2 mb-4 text-gray-600">
+                            <h6 class="text-xl font-bold text-primary-dark">Kerja Cepat & Profesional</h6>
+                            <p class="mt-2 mb-4 text-body font-light">
                                 Hasil yang berkualitas terbaik dalam waktu pengerjaan yang cepat, dan professional.
                             </p>
                         </div>
                     </div>
                 </div>
-                <div class="w-full md:w-4/12 px-4 text-center">
-                    <div
-                        class="relative flex flex-col min-w-0 break-words bg-white w-full mb-8 shadow-lg rounded-lg">
+                <div class="w-full md:w-4/12 px-4 text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="glass-card hover-glow-accent relative flex flex-col min-w-0 break-words w-full mb-8 rounded-lg outline-none">
                         <div class="px-4 py-5 flex-auto">
-                            <div
-                                class="text-white p-3 text-center inline-flex items-center justify-center w-12 h-12 mb-5 shadow-lg rounded-full bg-blue-400">
+                            <div class="text-accent p-3 text-center inline-flex items-center justify-center w-12 h-12 mb-5 shadow-lg rounded-full bg-secondary-brown border border-accent border-opacity-30">
                                 <i class="fas fa-retweet"></i>
                             </div>
-                            <h6 class="text-xl font-semibold">Bebas Revisi</h6>
-                            <p class="mt-2 mb-4 text-gray-600">
+                            <h6 class="text-xl font-bold text-primary-dark">Bebas Revisi</h6>
+                            <p class="mt-2 mb-4 text-body font-light">
                                 Kami selalu memberikan kesempatan revisi tanpa batas, berdasarkan kesepakatan awal.
                             </p>
                         </div>
                     </div>
                 </div>
-                <div class="pt-6 w-full md:w-4/12 px-4 text-center">
-                    <div
-                        class="relative flex flex-col min-w-0 break-words bg-white w-full mb-8 shadow-lg rounded-lg">
+                <div class="pt-6 w-full md:w-4/12 px-4 text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="glass-card hover-glow-accent relative flex flex-col min-w-0 break-words w-full mb-8 rounded-lg outline-none">
                         <div class="px-4 py-5 flex-auto">
-                            <div
-                                class="text-white p-3 text-center inline-flex items-center justify-center w-12 h-12 mb-5 shadow-lg rounded-full bg-green-400">
+                            <div class="text-accent p-3 text-center inline-flex items-center justify-center w-12 h-12 mb-5 shadow-lg rounded-full bg-secondary-brown border border-accent border-opacity-30">
                                 <i class="fas fa-donate"></i>
                             </div>
-                            <h6 class="text-xl font-semibold">Terjangkau</h6>
-                            <p class="mt-2 mb-4 text-gray-600">
+                            <h6 class="text-xl font-bold text-primary-dark">Terjangkau</h6>
+                            <p class="mt-2 mb-4 text-body font-light">
                                 Kami akan terus memprioritaskan untuk memberikan yang terbaik dengan harga yang terjangkau
                             </p>
                         </div>
@@ -101,40 +95,40 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center mt-32">
-                <div class="w-full md:w-5/12 px-4 mr-auto ml-auto">
+                <div class="w-full md:w-5/12 px-4 mr-auto ml-auto" data-aos="fade-right">
                     <div
-                        class="text-gray-600 p-3 text-center inline-flex items-center justify-center w-16 h-16 mb-6 shadow-lg rounded-full bg-gray-100">
+                        class="text-accent p-3 text-center inline-flex items-center justify-center w-16 h-16 mb-6 shadow-lg rounded-full bg-secondary-brown border border-accent border-opacity-30">
                         <i class="fas fa-user-friends text-xl"></i>
                     </div>
-                    <h3 class="text-3xl mb-2 font-semibold leading-normal">
+                    <h3 class="text-3xl mb-2 font-bold leading-normal text-primary-dark">
                         Bekerja bersama kami dengan senang hati
                     </h3>
-                    <p class="text-lg font-light leading-relaxed mt-4 mb-4 text-gray-700">
+                    <p class="text-lg font-light leading-relaxed mt-4 mb-4 text-body">
                         Pada saat ini, pembuatan sebuah peta sebagian besar sudah berbasis digital. 
                         Software yang paling populer digunakan dalam pembuatan atau mensimulasikan peta tersebut 
-                        salah satunya adalah <b>ArcGIS</b> yang merupakan aplikasi pemetaan pada tingkat lanjut. 
+                        salah satunya adalah <b class="font-semibold text-primary-dark">ArcGIS</b> yang merupakan aplikasi pemetaan pada tingkat lanjut. 
                         Namun saat ini tenaga yang mampu mengaplikasikan software ini masih kurang, 
                         karena tergolong rumit dalam pengoperasiannya.
                     </p>
-                    <p class="text-lg font-light leading-relaxed mt-0 mb-4 text-gray-700">
-                        Kami menyediakan tenaga ahli dalam pembuatan peta dan pengolahan analisis data spasial berbasis <b>GIS <span class="italic">(Geographic Information System)</span></b>, 
+                    <p class="text-lg font-light leading-relaxed mt-0 mb-4 text-body">
+                        Kami menyediakan tenaga ahli dalam pembuatan peta dan pengolahan analisis data spasial berbasis <b class="font-semibold text-primary-dark">GIS <span class="italic">(Geographic Information System)</span></b>, 
                         untuk berbagai macam kebutuhan pengerjaan anda seperti tugas penelitian, skripsi, tesis, project pekerjaan pemetaan untuk Instansi Pemerintah, 
                         Swasta atau Perusahaan dan lain sebagainya. Dengan waktu pengerjaan yang cepat dan tidak ada batasan revisi hingga acc. 
                         Biaya pengerjaan terjangkau dan disesuaikan dengan ketersediaan data dan tingkat kesulitan.
                     </p>
                 </div>
-                <div class="w-full md:w-4/12 px-4 mr-auto ml-auto">
+                <div class="w-full md:w-4/12 px-4 mr-auto ml-auto" data-aos="fade-left">
                     <div
-                        class="relative flex flex-col min-w-0 break-words bg-white w-full mb-6 shadow-lg rounded-lg bg-pink-600">
+                        class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow-xl rounded-lg bg-primary-dark">
                         <img alt="..."
                             src="{{asset('images/DroneRSBayangkara.jpg')}}"
                             class="w-full align-middle rounded-t-lg" />
                         <blockquote class="relative p-8 mb-4">
                             <svg preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 583 95"
                                 class="absolute left-0 w-full block" style="height: 95px; top: -94px;">
-                                <polygon points="-30,95 583,95 583,65" class="text-pink-600 fill-current"></polygon>
+                                <polygon points="-30,95 583,95 583,65" style="fill: var(--primary-dark);"></polygon>
                             </svg>
-                            <h4 class="text-xl font-bold text-white">
+                            <h4 class="text-xl font-bold text-accent">
                                 Tenaga Ahli dan Terampil
                             </h4>
                             <p class="text-md font-light mt-2 text-white">
@@ -146,31 +140,31 @@
             </div>
         </div>
     </section>
-    <section class="relative py-20">
+    <section class="relative py-20 bg-alt">
         <div class="bottom-auto top-0 left-0 right-0 w-full absolute pointer-events-none overflow-hidden -mt-20"
             style="height: 80px; transform: translateZ(0px);">
             <svg class="absolute bottom-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg"
                 preserveAspectRatio="none" version="1.1" viewBox="0 0 2560 100" x="0" y="0">
-                <polygon class="text-white fill-current" points="2560 0 2560 100 0 100"></polygon>
+                <polygon style="fill: var(--bg-alt);" points="2560 0 2560 100 0 100"></polygon>
             </svg>
         </div>
         <div class="container mx-auto px-4">
             <div class="lg:items-center flex flex-wrap">
-                <div class="w-full md:w-4/12 ml-auto mr-auto px-4">
+                <div class="w-full md:w-4/12 ml-auto mr-auto px-4" data-aos="fade-right">
                     <img alt="..." class="max-w-full rounded-lg shadow-lg"
                         src="{{asset('images/map.webp')}}" />
                 </div>
-                <div class="w-full md:w-5/12 ml-auto mr-auto px-4">
+                <div class="w-full md:w-5/12 ml-auto mr-auto px-4" data-aos="fade-left">
                     <div class="md:pr-12">
                         <div
-                            class="p-3 text-center inline-flex items-center justify-center w-16 h-16 mb-6 shadow-lg rounded-full text-green-600 bg-green-300">
+                            class="p-3 text-center inline-flex items-center justify-center w-16 h-16 mb-6 shadow-lg rounded-full text-accent bg-secondary-brown border border-accent border-opacity-30">
                             <i class="fas fa-map-marked-alt text-xl"></i>
                         </div>
-                        <h3 class="text-3xl font-semibold">Jenis Peta</h3>
-                        <p class="mt-4 text-lg leading-relaxed text-gray-600">
+                        <h3 class="text-3xl font-bold text-primary-dark">Jenis Peta</h3>
+                        <p class="mt-4 text-lg leading-relaxed text-body font-light">
                             Kami melayani pembuatan berbagai Jenis Peta :
                         </p>
-                        <ul class="list-none mt-6 lg:grid lg:grid-cols-2">
+                        <ul class="list-none mt-6 lg:grid lg:grid-cols-2 gap-4">
                             @foreach ([
                                 'Peta Administrasi Suatu Wilayah',
                                 'Peta Tematik (Peta Jaringan Jalan, Peta Jaringan Sungai, Peta Kemiringan Lereng, dll)',
@@ -192,15 +186,15 @@
                                 'Pengolahan Hasil Foto Udara Menggunakan Drone',
                                 'Dan lain-lain'
                             ] as $key=>$item)
-                            <li class="py-2">
-                                <div class="flex items-start">
+                            <li class="py-3 px-4 glass-card rounded-md hover-glow-accent" data-aos="zoom-in" data-aos-delay="{{ min($key * 50, 500) }}">
+                                <div class="flex items-center">
                                     <div>
-                                        <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-green-600 bg-green-200 mr-3">
-                                            +
+                                        <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-accent bg-secondary-brown mr-3">
+                                            <i class="fas fa-check"></i>
                                         </span>
                                     </div>
                                     <div>
-                                        <h4 class="text-gray-600">
+                                        <h4 class="text-body text-sm font-medium">
                                             {{$item}}
                                         </h4>
                                     </div>
@@ -214,15 +208,15 @@
         </div>
     </section>
 
-    <section class="mt-40 pb-40 relative bg-gray-200">
+    <section class="mt-40 pb-40 relative">
         <br>
         <div class="justify-center text-center flex flex-wrap mt-24">
-            <div class="w-full md:w-6/12 px-12 md:px-4">
-                <h2 class="font-semibold text-4xl">Pengolahan Data Spasial</h2>
-                <p class="text-lg leading-relaxed mt-4 mb-4 text-gray-600">
+            <div class="w-full md:w-6/12 px-12 md:px-4" data-aos="fade-up">
+                <h2 class="font-bold text-4xl text-primary-dark">Pengolahan Data Spasial</h2>
+                <p class="text-lg leading-relaxed mt-4 mb-4 text-body font-light">
                     Kami juga melayani berbagai Pengolahan data spasial diantaranya:
                 </p>
-                <ul class="list-none mt-6 grid grid-cols-2 text-left">
+                <ul class="list-none mt-8 grid grid-cols-2 text-left gap-4">
                     @foreach ([
                         'Digitasi Peta',
                         'Analisi Overlay (sesuai Pesanan)',
@@ -233,15 +227,15 @@
                         'Penentuan Lokasi Optimum',
                         'Dan lain-lain',
                     ] as $key=>$item)
-                    <li class="py-2">
-                        <div class="flex items-start">
+                    <li class="py-2" data-aos="fade-up" data-aos-delay="{{ $key * 50 }}">
+                        <div class="flex items-center glass-card px-4 py-3 rounded-md hover-glow-accent">
                             <div>
-                                <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-blue-600 bg-blue-200 mr-3">
-                                    +
+                                <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-accent bg-secondary-brown mr-3">
+                                    <i class="fas fa-layer-group"></i>
                                 </span>
                             </div>
                             <div>
-                                <h4 class="text-gray-600">
+                                <h4 class="text-body font-medium">
                                     {{$item}}
                                 </h4>
                             </div>
@@ -256,12 +250,12 @@
 
     
 
-    <section class="pt-20 pb-48">
+    <section class="pt-20 pb-48 bg-alt">
         <div class="container mx-auto px-4">
-            <div class="flex flex-wrap justify-center text-center mb-24">
+            <div class="flex flex-wrap justify-center text-center mb-24" data-aos="fade-down">
                 <div class="w-full lg:w-6/12 px-4">
-                    <h2 class="text-4xl font-semibold">Tim kami</h2>
-                    <p class="text-lg leading-relaxed m-4 text-gray-600">
+                    <h2 class="text-4xl font-bold text-primary-dark">Tim kami</h2>
+                    <p class="text-lg leading-relaxed m-4 text-body font-light">
                         Tim GeoMap.web.id terdiri dari tenaga ahli pada bidangnya:
                     </p>
                 </div>
@@ -273,28 +267,28 @@
                     'Algafari'=>[asset('images/tim/alga1.jpg'),'Drafter'],
                     'Rifky Reynaldi'=>[asset('images/tim/rifky1.jpg'),'Analis Data'],
                 ] as $key=>$item)
-                <div class="w-full md:w-6/12 lg:w-4/12 lg:mb-0 mb-12 px-4">
+                <div class="w-full md:w-6/12 lg:w-4/12 lg:mb-0 mb-12 px-4" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 150 }}">
                     <div class="px-6">
                         <img alt="..."  src="{{ asset($item[0]) }}"
-                            class="shadow-lg rounded-full max-w-full mx-auto" style="max-width: 120px;" />
+                            class="shadow-lg rounded-full max-w-full mx-auto border-4 border-accent glow-accent hover-glow-accent" style="max-width: 120px; transition: all 0.3s;" />
                         <div class="pt-6 text-center">
-                            <h5 class="text-xl font-bold">{{$key}}</h5>
-                            <p class="mt-1 text-sm text-gray-500 uppercase font-semibold">
+                            <h5 class="text-xl font-bold text-primary-dark">{{$key}}</h5>
+                            <p class="mt-1 text-sm text-accent uppercase font-bold">
                                 {{$item[1]}}
                             </p>
                             <div class="mt-6">
                                 <button
-                                    class="bg-blue-400 text-white w-8 h-8 rounded-full outline-none focus:outline-none mr-1 mb-1"
+                                    class="bg-secondary-brown text-accent hover-bg-accent hover:text-white w-8 h-8 rounded-full outline-none focus:outline-none mr-1 mb-1 transition-all"
                                     type="button">
                                     <i class="fab fa-twitter"></i>
                                 </button>
                                 <button
-                                    class="bg-blue-600 text-white w-8 h-8 rounded-full outline-none focus:outline-none mr-1 mb-1"
+                                    class="bg-secondary-brown text-accent hover-bg-accent hover:text-white w-8 h-8 rounded-full outline-none focus:outline-none mr-1 mb-1 transition-all"
                                     type="button">
                                     <i class="fab fa-facebook-f"></i>
                                 </button>
                                 <button
-                                    class="bg-pink-500 text-white w-8 h-8 rounded-full outline-none focus:outline-none mr-1 mb-1"
+                                    class="bg-secondary-brown text-accent hover-bg-accent hover:text-white w-8 h-8 rounded-full outline-none focus:outline-none mr-1 mb-1 transition-all"
                                     type="button"><i class="fab fa-instagram"></i>
                                 </button>
                             </div>
@@ -306,22 +300,25 @@
             </div>
         </div>
     </section>
-    <section class="pb-20 relative block bg-gray-900">
+    <section class="pb-20 relative block bg-primary-dark">
         <div class="bottom-auto top-0 left-0 right-0 w-full absolute pointer-events-none overflow-hidden -mt-20"
             style="height: 80px; transform: translateZ(0px);">
             <svg class="absolute bottom-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg"
                 preserveAspectRatio="none" version="1.1" viewBox="0 0 2560 100" x="0" y="0">
-                <polygon class="text-gray-900 fill-current" points="2560 0 2560 100 0 100"></polygon>
+                <polygon style="fill: var(--primary-dark);" points="2560 0 2560 100 0 100"></polygon>
             </svg>
         </div>
         <div class="container mx-auto px-4 lg:pt-24 lg:pb-64">
-            <div class="flex flex-wrap text-center justify-center">
+            <div class="flex flex-wrap text-center justify-center" data-aos="fade-up">
                 <div class="w-full lg:w-6/12 px-4">
-                    <h2 class="text-4xl font-semibold text-white">Proses Pemesanan</h2>
+                    <h2 class="text-4xl font-bold text-white">Proses Pemesanan</h2>
                 </div>
             </div>
-            <div class="md:px-40">
-                <ul class="list-none mt-6">
+            <div class="md:px-40 mt-12 relative">
+                <!-- Timeline vertical line -->
+                <div class="timeline-line hidden md:block" style="left: 50%; transform: translateX(-50%);"></div>
+                
+                <ul class="list-none mt-6 relative">
                     @foreach ([
                         'Client berkonsultasi tentang peta yang akan dibuat.',
                         'Admin akan mengirimkan contoh peta kepada client atau client mengirimkan contoh peta kepada operator.',
@@ -331,32 +328,35 @@
                         'Peta atau data dikirimkan kepada client (jenis file yang dikirim berupa file JPEG, PDF, SHP dan lain-lain atau disesuaikan dengan kebutuhan client)',
                         'Jika peta atau data yang dikirimkan belum sesuai maka client dapat mengajukan revisi hingga sesuai.',
                     ] as $key=>$item)
-                    <li class="py-2">
-                        <div class="flex items-start">
-                            <div>
-                                <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-green-600 bg-green-200 mr-3">
-                                    {{$key+1}}
-                                </span>
+                    <li class="py-4 relative w-full md:w-1/2 {{ $key % 2 == 0 ? 'md:pr-12 md:ml-0 md:text-right' : 'md:pl-12 md:ml-auto md:text-left' }}" data-aos="{{ $key % 2 == 0 ? 'fade-right' : 'fade-left' }}" data-aos-delay="{{ $key * 100 }}">
+                        <div class="glass-card-dark p-6 rounded-lg shadow-lg relative glow-accent hover-glow-accent" style="transition: all 0.3s ease;">
+                            <!-- Timeline dot -->
+                            <div class="absolute top-6 {{ $key % 2 == 0 ? '-right-4 md:-right-4' : '-left-4 md:-left-4' }} hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-accent border-4 border-primary-dark z-10 text-white font-bold text-sm shadow-lg" style="{{ $key % 2 == 0 ? 'transform: translateX(50%);' : 'transform: translateX(-50%);' }}">
+                                {{ $key+1 }}
                             </div>
-                            <div>
-                                <h4 class="text-gray-300">
-                                    {{$item}}
-                                </h4>
+                            <!-- Mobile dot -->
+                            <div class="md:hidden inline-block mb-3 px-3 py-1 bg-accent text-white rounded-full text-xs font-bold">
+                                Langkah {{ $key+1 }}
                             </div>
+                            <h4 class="text-gray-200 font-light leading-relaxed">
+                                {{$item}}
+                            </h4>
                         </div>
                     </li>
                     @endforeach
                 </ul>
-                <p class="text-lg leading-relaxed mt-4 mb-4 text-gray-500">
-                    Untuk proses negosiasi dan pemesanan, jangan sungkan untuk sekedar bertanya melalui no WhatsApp 0852-9897-2355 atau klik link dibawah ini :
-                </p>
-                <div class="flex items-center justify-center mt-12">
-                    <a href="https://api.whatsapp.com/send?phone=+6285298972355&text=Halo,%20saya%20ingin%20membuat%20peta"
-                        class="text-lg bg-green-500 text-gray-100 active:bg-gray-100 text-xs font-bold uppercase px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none lg:mr-1 lg:mb-0 ml-3 mb-3"
-                        style="transition: all 0.15s ease 0s;"
-                        >
-                        Hubungi Kami
-                    </a>
+                <div class="text-center mt-16" data-aos="zoom-in">
+                    <p class="text-lg leading-relaxed mt-4 mb-4 text-gray-400 font-light">
+                        Untuk proses negosiasi dan pemesanan, jangan sungkan untuk sekedar bertanya melalui no WhatsApp 0852-9897-2355 atau klik link dibawah ini :
+                    </p>
+                    <div class="flex items-center justify-center mt-8">
+                        <a href="https://api.whatsapp.com/send?phone=+6285298972355&text=Halo,%20saya%20ingin%20membuat%20peta"
+                            class="text-lg bg-accent text-white hover-bg-accent font-bold uppercase px-8 py-3 rounded-md shadow-lg hover-glow-accent outline-none focus:outline-none border border-accent"
+                            style="transition: all 0.3s ease;"
+                            >
+                            Hubungi Kami
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

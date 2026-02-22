@@ -22,16 +22,97 @@
 
     <link rel="shortcut icon" href="{{ asset('grid-3x3.svg') }}" />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
     
     <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet">
     
+    <style>
+        :root {
+            --primary-dark: #2B1E1A;
+            --secondary-brown: #4A342E;
+            --accent-orange: #E3A12B;
+            --accent-hover: #C8881F;
+            --bg-main: #F4EFE9;
+            --bg-alt: #E8DFD6;
+            --text-body: #2F2A28;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-body);
+        }
+        .bg-primary-dark { background-color: var(--primary-dark); }
+        .bg-secondary-brown { background-color: var(--secondary-brown); }
+        .bg-accent { background-color: var(--accent-orange); }
+        .bg-alt { background-color: var(--bg-alt); }
+        
+        .text-primary-dark { color: var(--primary-dark); }
+        .text-accent { color: var(--accent-orange); }
+        .text-body { color: var(--text-body); }
+        
+        .hover-bg-accent:hover { background-color: var(--accent-hover); transition: background-color 0.3s ease; }
+        .hover-text-accent:hover { color: var(--accent-orange); transition: color 0.3s ease; }
+        
+        .border-accent { border-color: var(--accent-orange); }
+        
+        .glow-accent {
+            box-shadow: 0 0 15px rgba(227, 161, 43, 0.4);
+        }
+        .hover-glow-accent {
+            transition: all 0.3s ease;
+        }
+        .hover-glow-accent:hover {
+            box-shadow: 0 0 20px rgba(227, 161, 43, 0.6);
+            transform: translateY(-5px);
+        }
+        
+        /* Map grid overlay */
+        .map-grid-overlay {
+            background-image: 
+                linear-gradient(rgba(227, 161, 43, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(227, 161, 43, 0.15) 1px, transparent 1px);
+            background-size: 40px 40px;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(244, 239, 233, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(43, 30, 26, 0.1);
+        }
+        .glass-card-dark {
+            background: rgba(74, 52, 46, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(227, 161, 43, 0.2);
+        }
+        
+        /* Timeline */
+        .timeline-line {
+            width: 2px;
+            background-color: var(--accent-orange);
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 20px;
+            opacity: 0.5;
+        }
+    </style>
+
     {{ $stylehalaman ?? '' }}
 
 </head>
 
-<body class="text-gray-800 antialiased">
+<body class="antialiased text-body bg-main">
 
     {{ $header ?? '' }}
 
@@ -46,5 +127,16 @@
 
     {{ $scripthalaman ?? '' }}
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            AOS.init({
+                duration: 800,
+                once: true,
+                offset: 100,
+            });
+        });
+    </script>
+
 
 </html>
