@@ -1,15 +1,15 @@
 {{-- @props(['propName']) --}}
 
-<nav id="guest-navbar" class="top-0 fixed z-50 w-full flex flex-wrap items-center justify-between px-2 py-2 navbar-expand-lg transition-all duration-300 {{$warna}}">
-    <div class="container px-4 mx-auto flex flex-wrap items-center justify-between">
-        <div class="w-full relative flex justify-between items-center lg:w-auto lg:static lg:block lg:justify-start">
+<nav id="guest-navbar" class="top-0 fixed z-50 w-full flex flex-wrap items-center justify-between px-2 py-2 navbar-expand-lg transition-all duration-300 {{$warna}}" style="max-width:100vw;">
+    <div class="container px-4 mx-auto flex flex-wrap items-center justify-between w-full">
+        <div class="w-full relative flex justify-between items-center lg:w-auto lg:static lg:block lg:justify-start overflow-hidden">
             
             <a id="nav-logo-link" class="text-sm font-bold leading-relaxed inline-flex flex-col items-end mr-4 py-2 whitespace-no-wrap uppercase text-white transition-all duration-300" href="{{ route('home') }}">
-                <img id="nav-logo" src="{{ asset('logo-geomap.jpeg') }}" style="width: 120pt;" class="rounded-lg transition-all duration-300 block"> 
+                <img id="nav-logo" src="{{ asset('logo-geomap.jpeg') }}" style="width: 70pt;" class="rounded-lg transition-all duration-300 block sm:w-24 lg:w-auto" id="nav-logo"> 
                 <span id="nav-text" class="transition-all duration-300 overflow-hidden max-w-[100px] opacity-100 text-[10px] tracking-widest mt-0.5">.web.id</span>
             </a>
             
-            <button class="cursor-pointer text-xl leading-none px-3 py-1 border border-solid border-transparent rounded bg-transparent block lg:hidden outline-none focus:outline-none" type="button" onclick="toggleNavbar('example-collapse-navbar')">
+            <button class="cursor-pointer text-xl leading-none px-3 py-1 border border-solid border-transparent rounded bg-transparent flex-shrink-0 block lg:hidden outline-none focus:outline-none" type="button" onclick="toggleNavbar('example-collapse-navbar')">
                 <i class="text-white fas fa-bars"></i>
             </button>
         </div>
@@ -58,7 +58,7 @@
                 navbar.style.paddingBottom = "4px";
 
                 // Shrink logo
-                navLogo.style.width = "80pt";
+                navLogo.style.width = window.innerWidth < 640 ? "55pt" : "80pt";
                 
                 // Switch from stacked (flex-col) to inline (flex-row) so logo + nav items are vertically centered
                 navLogoLink.classList.remove("flex-col", "items-end", "py-2");
@@ -78,7 +78,7 @@
                 navbar.style.paddingBottom = "";
 
                 // Restore logo
-                navLogo.style.width = "120pt";
+                navLogo.style.width = window.innerWidth < 640 ? "70pt" : "120pt";
 
                 // Switch back to stacked (flex-col) layout
                 navLogoLink.classList.remove("flex-row", "items-center", "py-0");

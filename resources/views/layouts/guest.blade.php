@@ -45,6 +45,8 @@
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-main);
             color: var(--text-body);
+            overflow-x: hidden;
+            max-width: 100vw;
         }
         .bg-primary-dark { background-color: var(--primary-dark); }
         .bg-secondary-brown { background-color: var(--secondary-brown); }
