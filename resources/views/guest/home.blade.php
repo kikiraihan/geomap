@@ -150,12 +150,12 @@
         </div>
         <div class="container mx-auto px-4">
             <div class="lg:items-center flex flex-wrap">
-                <div class="w-full md:w-4/12 ml-auto mr-auto px-4" data-aos="fade-right">
-                    <img alt="..." class="max-w-full rounded-lg shadow-lg"
+                <div class="w-full lg:w-5/12 px-4 mb-12 lg:mb-0" data-aos="fade-right">
+                    <img alt="Map" class="w-full h-auto rounded-lg shadow-lg object-cover"
                         src="{{asset('images/map.webp')}}" />
                 </div>
-                <div class="w-full md:w-5/12 ml-auto mr-auto px-4" data-aos="fade-left">
-                    <div class="md:pr-12">
+                <div class="w-full lg:w-7/12 px-4" data-aos="fade-left">
+                    <div class="lg:pl-8">
                         <div
                             class="p-3 text-center inline-flex items-center justify-center w-16 h-16 mb-6 shadow-lg rounded-full text-accent bg-secondary-brown border border-accent border-opacity-30">
                             <i class="fas fa-map-marked-alt text-xl"></i>
@@ -164,12 +164,12 @@
                         <p class="mt-4 text-lg leading-relaxed text-body font-light">
                             Kami melayani pembuatan berbagai Jenis Peta :
                         </p>
-                        <ul class="list-none mt-6 lg:grid lg:grid-cols-2 gap-4">
+                        <ul class="list-none mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
                             @foreach ([
                                 'Peta Administrasi Suatu Wilayah',
-                                'Peta Tematik (Peta Jaringan Jalan, Peta Jaringan Sungai, Peta Kemiringan Lereng, dll)',
-                                'Peta untuk Penelitian (Skripsi/ Tesis/ Desertasi)',
-                                'Peta Lokasi Penelitian/Sampel Penelitian',
+                                'Peta Tematik (Jaringan Jalan, Sungai, dll)',
+                                'Peta untuk Penelitian (Skripsi/Tesis)',
+                                'Peta Lokasi Penelitian/Sampel',
                                 'Peta Citra Satelit',
                                 'Peta Kontur',
                                 'Peta Topografi',
@@ -182,19 +182,19 @@
                                 'Peta DAS (Daerah Aliran Sungai)',
                                 'Peta Kepadatan Penduduk',
                                 'Peta Sebaran Fasilitas',
-                                'Peta Izin Usaha (SHP Complete untuk OSS RBA)',
-                                'Pengolahan Hasil Foto Udara Menggunakan Drone',
+                                'Peta Izin Usaha (SHP untuk OSS)',
+                                'Pengolahan Hasil Foto Udara Drone',
                                 'Dan lain-lain'
                             ] as $key=>$item)
-                            <li class="py-3 px-4 glass-card rounded-md hover-glow-accent" data-aos="zoom-in" data-aos-delay="{{ min($key * 50, 500) }}">
-                                <div class="flex items-center">
-                                    <div>
-                                        <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-accent bg-secondary-brown mr-3">
+                            <li class="h-full" data-aos="zoom-in" data-aos-delay="{{ min($key * 50, 500) }}">
+                                <div class="flex items-center glass-card py-3 px-4 rounded-md hover-glow-accent h-full w-full">
+                                    <div class="flex-shrink-0">
+                                        <span class="flex items-center justify-center w-7 h-7 text-xs font-semibold uppercase rounded-full text-accent bg-secondary-brown mr-3">
                                             <i class="fas fa-check"></i>
                                         </span>
                                     </div>
-                                    <div>
-                                        <h4 class="text-body text-sm font-medium">
+                                    <div class="flex-grow">
+                                        <h4 class="text-body text-sm font-medium leading-snug">
                                             {{$item}}
                                         </h4>
                                     </div>
@@ -216,7 +216,7 @@
                 <p class="text-lg leading-relaxed mt-4 mb-4 text-body font-light">
                     Kami juga melayani berbagai Pengolahan data spasial diantaranya:
                 </p>
-                <ul class="list-none mt-8 grid grid-cols-2 text-left gap-4">
+                <ul class="list-none mt-8 grid grid-cols-1 md:grid-cols-2 text-left gap-4 lg:gap-5">
                     @foreach ([
                         'Digitasi Peta',
                         'Analisi Overlay (sesuai Pesanan)',
@@ -227,15 +227,15 @@
                         'Penentuan Lokasi Optimum',
                         'Dan lain-lain',
                     ] as $key=>$item)
-                    <li class="py-2" data-aos="fade-up" data-aos-delay="{{ $key * 50 }}">
-                        <div class="flex items-center glass-card px-4 py-3 rounded-md hover-glow-accent">
-                            <div>
-                                <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-accent bg-secondary-brown mr-3">
+                    <li class="h-full" data-aos="fade-up" data-aos-delay="{{ $key * 50 }}">
+                        <div class="flex items-center glass-card px-4 py-4 rounded-md hover-glow-accent h-full w-full">
+                            <div class="flex-shrink-0">
+                                <span class="flex items-center justify-center w-9 h-9 text-xs font-semibold uppercase rounded-full text-accent bg-secondary-brown mr-4">
                                     <i class="fas fa-layer-group"></i>
                                 </span>
                             </div>
-                            <div>
-                                <h4 class="text-body font-medium">
+                            <div class="flex-grow">
+                                <h4 class="text-body font-medium leading-snug">
                                     {{$item}}
                                 </h4>
                             </div>
