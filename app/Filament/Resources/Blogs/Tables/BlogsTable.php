@@ -30,6 +30,12 @@ class BlogsTable
                     ->sortable()
                     ->limit(50),
 
+                TextColumn::make('meta_keyword')
+                    ->label('Meta Keyword')
+                    ->searchable()
+                    ->limit(40)
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 IconColumn::make('is_published')
                     ->label('Publik')
                     ->boolean()

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Blogs\Schemas;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -58,6 +59,11 @@ class BlogForm
                             ->label('Meta Description')
                             ->maxLength(300)
                             ->helperText('Deskripsi singkat untuk search engine (maks 300 karakter)'),
+
+                        TagsInput::make('meta_keyword')
+                            ->label('Meta Keyword')
+                            ->separator(',')
+                            ->helperText('Masukkan keyword lalu tekan Enter. Pisahkan dengan koma.'),
 
                         Toggle::make('is_published')
                             ->label('Publikasikan')

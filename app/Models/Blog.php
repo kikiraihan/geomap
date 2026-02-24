@@ -18,6 +18,7 @@ class Blog extends Model
         'text',
         'gambar',
         'meta_description',
+        'meta_keyword',
         'is_published',
         'published_at',
     ];

@@ -2,6 +2,9 @@
 
     <x-slot name="metatitle">{{ $blog->title }} — GeoMap Blog</x-slot>
     <x-slot name="metadeskripsi">{{ $plain }}</x-slot>
+    @if($blog->meta_keyword)
+        <x-slot name="metakeywords">{{ $blog->meta_keyword }}</x-slot>
+    @endif
 
     <x-slot name="header">
         @include('layouts.guest-nav',['warna'=>'bg-primary-dark'])

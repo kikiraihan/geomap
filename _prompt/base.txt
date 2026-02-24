@@ -1,0 +1,3 @@
+anda check digambar
+
+saya ingin bagian itu dinamis (card), dan bisa diatur berbeda beda isinya per masing-masing blog. judulnya, iconnya, isi pesannya, serta isi persan whatstappnya, serta warna (bg dan text tombol, bg card dan text card), harus bisa dinamis (untuk warna defaultnya sperti saat ini saja). saya ingin itu dibikin table sendiri yang related dengan blog. namanya advertisement_card. satu blog bisa punya banyak advertisement_card.

@@ -24,6 +24,7 @@ class BlogInfolist
                 Section::make('SEO & Publikasi')
                     ->schema([
                         TextEntry::make('meta_description')->label('Meta Description'),
+                        TextEntry::make('meta_keyword')->label('Meta Keyword'),
                         TextEntry::make('is_published')
                             ->label('Status')
                             ->formatStateUsing(fn (bool $state) => $state ? 'Dipublikasikan' : 'Draft'),
