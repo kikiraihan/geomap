@@ -19,8 +19,9 @@ class BlogForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                Section::make('Konten Artikel')
+                Section::make('SEO & Publikasi')
                     ->schema([
                         TextInput::make('title')
                             ->label('Judul')
@@ -36,25 +37,6 @@ class BlogForm
                             ->unique(ignoreRecord: true)
                             ->helperText('Otomatis digenerate dari judul'),
 
-                        RichEditor::make('text')
-                            ->label('Isi Artikel')
-                            ->columnSpanFull()
-                            ->fileAttachmentsDisk('blog')
-                            ->fileAttachmentsDirectory('attachments'),
-
-                        FileUpload::make('gambar')
-                            ->label('Gambar Utama')
-                            ->image()
-                            ->disk('blog')
-                            ->directory('covers')
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('16:9')
-                            ->imageResizeTargetWidth('1200')
-                            ->imageResizeTargetHeight('675'),
-                    ]),
-
-                Section::make('SEO & Publikasi')
-                    ->schema([
                         Textarea::make('meta_description')
                             ->label('Meta Description')
                             ->maxLength(300)
@@ -75,6 +57,25 @@ class BlogForm
                             ->default(now()),
                     ])
                     ->collapsible(),
+
+                Section::make('Konten Artikel')
+                    ->schema([
+                        FileUpload::make('gambar')
+                            ->label('Gambar Utama')
+                            ->image()
+                            ->disk('blog')
+                            ->directory('covers')
+                            ->imageResizeMode('cover')
+                            ->imageCropAspectRatio('16:9')
+                            ->imageResizeTargetWidth('1200')
+                            ->imageResizeTargetHeight('675'),
+
+                        RichEditor::make('text')
+                            ->label('Isi Artikel')
+                            ->columnSpanFull()
+                            ->fileAttachmentsDisk('blog')
+                            ->fileAttachmentsDirectory('attachments'),
+                    ]),
             ]);
     }
 }
