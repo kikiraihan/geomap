@@ -37,7 +37,7 @@ class GuestController extends Controller
      */
     public function blogShow($id)
     {
-        $blog = Blog::findOrFail($id);
+        $blog = Blog::with('advertisementCards')->findOrFail($id);
         $plain = Str::limit(strip_tags($blog->text), 250);
 
         // Get recent related blogs for sidebar and footer CTA

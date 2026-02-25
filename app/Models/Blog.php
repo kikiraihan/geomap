@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
 class Blog extends Model
@@ -66,5 +67,13 @@ class Blog extends Model
         }
 
         return asset('images/sistem/kosong2.png');
+    }
+
+    /**
+     * Get the advertisement cards for this blog.
+     */
+    public function advertisementCards(): HasMany
+    {
+        return $this->hasMany(AdvertisementCard::class)->orderBy('sort_order');
     }
 }

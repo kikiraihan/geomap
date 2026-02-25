@@ -4,12 +4,14 @@ namespace App\Filament\Resources\Blogs\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -76,6 +78,101 @@ class BlogForm
                             ->fileAttachmentsDisk('blog')
                             ->fileAttachmentsDirectory('attachments'),
                     ]),
+
+                Section::make('Advertisement Cards')
+                    ->description('Card promosi yang tampil di sidebar blog. Jika kosong, akan tampil card default.')
+                    ->schema([
+                        Repeater::make('advertisementCards')
+                            ->relationship()
+                            ->label('Daftar Card')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('title')
+                                            ->label('Judul Card')
+                                            ->required()
+                                            ->maxLength(255)
+                                            ->placeholder('Butuh Jasa Peta?'),
+
+                                        TextInput::make('icon')
+                                            ->label('Icon Card (FontAwesome)')
+                                            ->default('fas fa-map-marked-alt')
+                                            ->maxLength(100)
+                                            ->helperText('Contoh: fas fa-map-marked-alt'),
+                                    ]),
+
+                                Textarea::make('message')
+                                    ->label('Pesan Card')
+                                    ->required()
+                                    ->placeholder('Tim ahli GIS kami siap membantu...'),
+
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('whatsapp_number')
+                                            ->label('Nomor WhatsApp')
+                                            ->required()
+                                            ->maxLength(20)
+                                            ->placeholder('+6285298972355')
+                                            ->helperText('Format internasional, misal +6285...'),
+
+                                        TextInput::make('whatsapp_message')
+                                            ->label('Pesan WhatsApp')
+                                            ->maxLength(500)
+                                            ->placeholder('Halo, saya ingin membuat peta'),
+                                    ]),
+
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('button_text')
+                                            ->label('Teks Tombol')
+                                            ->default('Hubungi Kami')
+                                            ->maxLength(100),
+
+                                        TextInput::make('button_icon')
+                                            ->label('Icon Tombol (FontAwesome)')
+                                            ->default('fab fa-whatsapp')
+                                            ->maxLength(100)
+                                            ->helperText('Contoh: fab fa-whatsapp'),
+                                    ]),
+
+                                Grid::make(4)
+                                    ->schema([
+                                        TextInput::make('card_bg_color')
+                                            ->label('BG Card')
+                                            ->default('bg-alt')
+                                            ->maxLength(30),
+
+                                        TextInput::make('card_text_color')
+                                            ->label('Text Card')
+                                            ->default('text-primary-dark')
+                                            ->maxLength(30),
+
+                                        TextInput::make('button_bg_color')
+                                            ->label('BG Tombol')
+                                            ->default('bg-accent')
+                                            ->maxLength(30),
+
+                                        TextInput::make('button_text_color')
+                                            ->label('Text Tombol')
+                                            ->default('text-white')
+                                            ->maxLength(30),
+                                    ]),
+
+                                TextInput::make('sort_order')
+                                    ->label('Urutan')
+                                    ->numeric()
+                                    ->default(0)
+                                    ->helperText('Semakin kecil, semakin atas'),
+                            ])
+                            ->defaultItems(0)
+                            ->reorderable()
+                            ->collapsible()
+                            ->cloneable()
+                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? 'Card Baru'),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
             ]);
     }
 }
+

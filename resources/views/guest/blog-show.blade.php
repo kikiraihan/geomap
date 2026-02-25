@@ -182,7 +182,22 @@
                 <div class="hidden lg:block lg:col-span-4">
                     <aside class="sticky top-28 space-y-10 pl-8 border-l border-gray-100 min-h-[500px]">
                         
-                        {{-- CTA Widget --}}
+                        {{-- CTA Widget(s) --}}
+                        @if($blog->advertisementCards->isNotEmpty())
+                            @foreach($blog->advertisementCards as $adCard)
+                            <div class="{{ $adCard->card_bg_color }} rounded-xl p-6 border border-secondary-brown border-opacity-10 shadow-sm relative overflow-hidden">
+                                <div class="absolute -right-4 -top-4 opacity-[0.03] text-secondary-brown">
+                                    <i class="{{ $adCard->icon }} text-8xl"></i>
+                                </div>
+                                <h3 class="font-bold text-xl {{ $adCard->card_text_color }} mb-2 relative z-10">{{ $adCard->title }}</h3>
+                                <p class="text-sm text-body font-light mb-5 relative z-10 leading-relaxed">{{ $adCard->message }}</p>
+                                <a href="https://api.whatsapp.com/send?phone={{ urlencode($adCard->whatsapp_number) }}&text={{ urlencode($adCard->whatsapp_message ?? '') }}" target="_blank" class="block w-full text-center {{ $adCard->button_bg_color }} {{ $adCard->button_text_color }} font-semibold py-2.5 rounded-lg hover-glow-accent transition-all relative z-10 shadow-sm">
+                                    <i class="{{ $adCard->button_icon }} mr-2"></i> {{ $adCard->button_text }}
+                                </a>
+                            </div>
+                            @endforeach
+                        @else
+                        {{-- Default static card --}}
                         <div class="bg-alt rounded-xl p-6 border border-secondary-brown border-opacity-10 shadow-sm relative overflow-hidden">
                             <div class="absolute -right-4 -top-4 opacity-[0.03] text-secondary-brown">
                                 <i class="fas fa-map-marked-alt text-8xl"></i>
@@ -193,6 +208,7 @@
                                 <i class="fab fa-whatsapp mr-2"></i> Hubungi Kami
                             </a>
                         </div>
+                        @endif
 
                         {{-- Recent Articles Widget --}}
                         @if(isset($recentBlogs) && $recentBlogs->isNotEmpty())
