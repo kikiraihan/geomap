@@ -20,7 +20,7 @@
     <meta property="og:url" content="{{ url()->current() }}" />
     <meta property="og:site_name" content="GeoMap.web.id" />
 
-    <link rel="shortcut icon" href="{{ asset('grid-3x3.svg') }}" />
+    <link rel="shortcut icon" href="{{ asset('logo-geomap-square.webp') }}" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
