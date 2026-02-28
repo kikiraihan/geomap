@@ -30,6 +30,12 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Menggunakan Image (PNG/SVG) dari folder public
+            ->brandLogo(asset('logo-geomap-square.webp'))
+            // Mengatur tinggi logo agar tidak terlalu besar/kecil
+            ->brandLogoHeight('3rem')
+            // (Opsional) Logo berbeda untuk Dark Mode
+            // ->darkModeBrandLogo(asset('logo-geomap-square.webp'))
             ->colors([
                 'primary' => Color::Amber,
             ])
@@ -61,6 +67,7 @@ class AdminPanelProvider extends PanelProvider
             ->unsavedChangesAlerts()
             // ->subNavigationPosition(SubNavigationPosition::End)
             // ->spa(hasPrefetching: true)
+            ->favicon(asset('logo-geomap-square.webp')) 
             ;
     }
 }
