@@ -31,7 +31,7 @@ class UserResource extends Resource
 
     protected static ?string $pluralModelLabel = 'User';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Manajemen';
+    // protected static UnitEnum|string|null $navigationGroup = 'Manajemen';
 
     protected static ?int $navigationSort = 1;
 

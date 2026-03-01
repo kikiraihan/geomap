@@ -33,7 +33,7 @@ class AdvertisementCardResource extends Resource
 
     protected static UnitEnum|string|null $navigationGroup = 'Konten';
 
-    protected static ?string $navigationParentItem = 'Blog';
+    // protected static ?string $navigationParentItem = 'Blog';
 
     protected static ?int $navigationSort = 2;
 
