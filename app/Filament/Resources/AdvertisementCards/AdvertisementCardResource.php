@@ -30,6 +30,12 @@ class AdvertisementCardResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Iklan Card';
 
+    protected static ?string $navigationGroup = 'Konten';
+
+    protected static ?string $navigationParentItem = 'Blog';
+
+    protected static ?int $navigationSort = 2;
+
     public static function form(Schema $schema): Schema
     {
         return AdvertisementCardForm::configure($schema);

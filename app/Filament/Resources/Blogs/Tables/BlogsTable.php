@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Blogs\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -62,6 +64,38 @@ class BlogsTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+
+                Action::make('publish')
+                    ->label('Publish')
+                    ->icon(Heroicon::OutlinedCheckCircle)
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->modalHeading('Publish Artikel?')
+                    ->modalDescription('Artikel ini akan dipublikasikan dan dapat dilihat oleh pengunjung.')
+                    ->modalSubmitActionLabel('Ya, Publish')
+                    ->hidden(fn ($record) => $record->is_published)
+                    ->action(function ($record) {
+                        $record->update([
+                            'is_published' => true,
+                            'published_at' => now(),
+                        ]);
+                    }),
+
+                Action::make('unpublish')
+                    ->label('Unpublish')
+                    ->icon(Heroicon::OutlinedXCircle)
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Unpublish Artikel?')
+                    ->modalDescription('Artikel ini akan disembunyikan dari pengunjung.')
+                    ->modalSubmitActionLabel('Ya, Unpublish')
+                    ->hidden(fn ($record) => ! $record->is_published)
+                    ->action(function ($record) {
+                        $record->update([
+                            'is_published' => false,
+                            'published_at' => null,
+                        ]);
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
