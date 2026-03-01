@@ -14,6 +14,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
@@ -35,11 +36,135 @@ class CreateBlog extends CreateRecord
     protected function getSteps(): array
     {
         return [
-            // ── Step 1: AI Generator ─────────────────────────────
-            Step::make('AI Generator')
-                ->label('🤖 AI Generator')
-                ->description('Gunakan AI untuk membantu menulis artikel')
-                ->icon('heroicon-o-sparkles')
+            // ── Step 0: Pilih Mode ───────────────────────────────
+            Step::make('Pilih Mode')
+                ->label('Pilih Mode')
+                ->description('Manual atau gunakan bantuan AI?')
+                ->icon('heroicon-o-cursor-arrow-rays')
+                ->schema([
+                    Radio::make('create_mode')
+                        ->label('Bagaimana Anda ingin membuat artikel?')
+                        ->options([
+                            'manual' => '✍️  Manual — Saya akan tulis sendiri',
+                            'ai'     => '🤖  AI Generated — Bantu saya dengan AI',
+                        ])
+                        ->default('manual')
+                        ->live()
+                        ->descriptions([
+                            'manual' => 'Isi semua field sendiri mulai dari judul, konten, hingga SEO.',
+                            'ai'     => 'Gunakan AI untuk generate judul, konten, dan meta secara otomatis.',
+                        ])
+                        ->columns(2),
+
+                    Section::make('🤖 Bantuan AI')
+                        ->description('Generate artikel otomatis menggunakan AI. Pilih salah satu metode di bawah.')
+                        ->schema([
+                            Actions::make([
+                                Action::make('ai_full_generate')
+                                    ->label('🤖 Full Generate dari Topik')
+                                    ->color('success')
+                                    ->icon('heroicon-o-sparkles')
+                                    ->form([
+                                        TextInput::make('topic')
+                                            ->label('Topik / Tema Blog')
+                                            ->placeholder('Contoh: Manfaat Peta Digital untuk Bisnis')
+                                            ->required()
+                                            ->helperText('Masukkan topik, AI akan generate judul + konten + SEO lengkap.'),
+                                    ])
+                                    ->action(function (array $data, Set $set) {
+                                        try {
+                                            $response = (new BlogFullGenerator)
+                                                ->prompt("Buatkan artikel blog lengkap tentang topik: {$data['topic']}");
+
+                                            $set('title', $response['title']);
+                                            $set('slug', Str::slug($response['title']));
+                                            $set('text', $response['text']);
+                                            $set('meta_description', $response['meta_description']);
+                                            $set('meta_keyword', self::parseKeywords($response['meta_keyword']));
+
+                                            Notification::make()
+                                                ->title('Artikel berhasil di-generate!')
+                                                ->body('Semua field telah diisi. Lanjutkan ke step berikutnya untuk review.')
+                                                ->success()
+                                                ->send();
+                                        } catch (\Exception $e) {
+                                            Notification::make()
+                                                ->title('Gagal generate artikel')
+                                                ->body('Error: ' . $e->getMessage())
+                                                ->danger()
+                                                ->send();
+                                        }
+                                    }),
+
+                                Action::make('ai_generate_content')
+                                    ->label('📝 Generate dari Judul')
+                                    ->color('warning')
+                                    ->icon('heroicon-o-document-text')
+                                    ->requiresConfirmation()
+                                    ->modalHeading('Generate Konten dari Judul')
+                                    ->modalDescription('AI akan membuat konten, meta description, dan meta keyword berdasarkan judul yang sudah diisi.')
+                                    ->action(function (Set $set, Get $get) {
+                                        $title = $get('title');
+                                        if (empty($title)) {
+                                            Notification::make()->title('Judul kosong')->body('Isi judul dulu di Step SEO & Publikasi.')->warning()->send();
+                                            return;
+                                        }
+                                        try {
+                                            $response = (new BlogContentGenerator)
+                                                ->prompt("Buatkan konten artikel blog dengan judul: {$title}");
+                                            $set('text', $response['text']);
+                                            $set('meta_description', $response['meta_description']);
+                                            $set('meta_keyword', self::parseKeywords($response['meta_keyword']));
+                                            Notification::make()->title('Konten berhasil di-generate!')->success()->send();
+                                        } catch (\Exception $e) {
+                                            Notification::make()->title('Gagal')->body($e->getMessage())->danger()->send();
+                                        }
+                                    }),
+
+                                Action::make('ai_generate_title')
+                                    ->label('💡 Generate Judul dari Konten')
+                                    ->color('info')
+                                    ->icon('heroicon-o-light-bulb')
+                                    ->requiresConfirmation()
+                                    ->modalHeading('Generate Judul dari Konten')
+                                    ->modalDescription('AI akan membuat judul, meta description, dan meta keyword dari isi artikel.')
+                                    ->action(function (Set $set, Get $get) {
+                                        $text = $get('text');
+                                        if (empty($text)) {
+                                            Notification::make()->title('Konten kosong')->body('Isi konten dulu di Step Konten Artikel.')->warning()->send();
+                                            return;
+                                        }
+                                        $cleanText = Str::limit(strip_tags($text), 2000);
+                                        try {
+                                            $response = (new BlogTitleGenerator)
+                                                ->prompt("Buatkan judul blog berdasarkan konten artikel berikut:\n\n{$cleanText}");
+                                            $set('title', $response['title']);
+                                            $set('slug', Str::slug($response['title']));
+                                            $set('meta_description', $response['meta_description']);
+                                            $set('meta_keyword', self::parseKeywords($response['meta_keyword']));
+                                            Notification::make()->title('Judul berhasil di-generate!')->success()->send();
+                                        } catch (\Exception $e) {
+                                            Notification::make()->title('Gagal')->body($e->getMessage())->danger()->send();
+                                        }
+                                    }),
+                            ]),
+                        ])
+                        ->hidden(fn (Get $get) => $get('create_mode') !== 'ai'),
+
+                    Section::make('')
+                        ->schema([])
+                        ->hidden(fn (Get $get) => $get('create_mode') !== 'manual')
+                        ->extraAttributes(['class' => 'hidden']),
+                ]),
+
+            // ── Step 1 (lama): AI Generator extra tools ──────────
+            // Step ini sengaja dihapus, dipindah ke Step 0
+
+            // ── Step 2: SEO & Publikasi ───────────────────────────
+            Step::make('SEO & Publikasi')
+                ->label('SEO & Publikasi')
+                ->description('Judul, slug, meta, dan pengaturan publish')
+                ->icon('heroicon-o-magnifying-glass')
                 ->schema([
                     Section::make('🤖 AI Blog Generator')
                         ->description('Gunakan AI untuk membantu menulis artikel blog secara otomatis.')
