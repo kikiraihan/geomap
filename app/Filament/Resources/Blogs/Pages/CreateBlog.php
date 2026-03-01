@@ -106,65 +106,6 @@ class CreateBlog extends CreateRecord
                                         }
                                     }),
 
-                                Action::make('ai_generate_content')
-                                    ->label('📝 Generate dari Judul')
-                                    ->color('warning')
-                                    ->icon('heroicon-o-document-text')
-                                    ->requiresConfirmation()
-                                    ->modalHeading('Generate Konten dari Judul')
-                                    ->modalDescription('AI akan membuat konten, meta description, dan meta keyword berdasarkan judul yang sudah diisi di step SEO.')
-                                    ->action(function (Set $set, Get $get) {
-                                        $title = $get('title');
-                                        if (empty($title)) {
-                                            Notification::make()
-                                                ->title('Judul kosong')
-                                                ->body('Isi judul dulu di Step "SEO & Publikasi".')
-                                                ->warning()
-                                                ->send();
-                                            return;
-                                        }
-                                        try {
-                                            $response = (new BlogContentGenerator)
-                                                ->prompt("Buatkan konten artikel blog dengan judul: {$title}");
-                                            $set('text', $response['text']);
-                                            $set('meta_description', $response['meta_description']);
-                                            $set('meta_keyword', self::parseKeywords($response['meta_keyword']));
-                                            Notification::make()->title('Konten berhasil di-generate!')->success()->send();
-                                        } catch (\Exception $e) {
-                                            Notification::make()->title('Gagal')->body($e->getMessage())->danger()->send();
-                                        }
-                                    }),
-
-                                Action::make('ai_generate_title')
-                                    ->label('💡 Generate Judul dari Konten')
-                                    ->color('info')
-                                    ->icon('heroicon-o-light-bulb')
-                                    ->requiresConfirmation()
-                                    ->modalHeading('Generate Judul dari Konten')
-                                    ->modalDescription('AI akan membuat judul, meta description, dan meta keyword dari konten yang sudah diisi di step Konten Artikel.')
-                                    ->action(function (Set $set, Get $get) {
-                                        $text = $get('text');
-                                        if (empty($text)) {
-                                            Notification::make()
-                                                ->title('Konten kosong')
-                                                ->body('Isi konten dulu di Step "Konten Artikel".')
-                                                ->warning()
-                                                ->send();
-                                            return;
-                                        }
-                                        $cleanText = Str::limit(strip_tags($text), 2000);
-                                        try {
-                                            $response = (new BlogTitleGenerator)
-                                                ->prompt("Buatkan judul blog berdasarkan konten artikel berikut:\n\n{$cleanText}");
-                                            $set('title', $response['title']);
-                                            $set('slug', Str::slug($response['title']));
-                                            $set('meta_description', $response['meta_description']);
-                                            $set('meta_keyword', self::parseKeywords($response['meta_keyword']));
-                                            Notification::make()->title('Judul berhasil di-generate!')->success()->send();
-                                        } catch (\Exception $e) {
-                                            Notification::make()->title('Gagal')->body($e->getMessage())->danger()->send();
-                                        }
-                                    }),
                             ]),
                         ])
                         ->hidden(fn (Get $get) => $get('create_mode') !== 'ai'),
@@ -190,7 +131,6 @@ class CreateBlog extends CreateRecord
                         ->unique(table: Blog::class, column: 'slug', ignoreRecord: true)
                         ->helperText('Otomatis digenerate dari judul'),
 
-
                     Textarea::make('meta_description')
                         ->label('Meta Description')
                         ->maxLength(300)
@@ -209,6 +149,34 @@ class CreateBlog extends CreateRecord
                     DateTimePicker::make('published_at')
                         ->label('Tanggal Publikasi')
                         ->default(now()),
+
+                    // ── Tombol AI: Generate konten dari judul ──
+                    Actions::make([
+                        Action::make('ai_generate_content')
+                            ->label('� Generate Konten dari Judul')
+                            ->color('warning')
+                            ->icon('heroicon-o-document-text')
+                            ->requiresConfirmation()
+                            ->modalHeading('Generate Konten dari Judul')
+                            ->modalDescription('AI akan generate isi artikel, meta description, dan meta keyword berdasarkan judul di atas. Konten lama akan ditimpa.')
+                            ->action(function (Set $set, Get $get) {
+                                $title = $get('title');
+                                if (empty($title)) {
+                                    Notification::make()->title('Judul kosong')->body('Isi judul terlebih dahulu.')->warning()->send();
+                                    return;
+                                }
+                                try {
+                                    $response = (new BlogContentGenerator)
+                                        ->prompt("Buatkan konten artikel blog dengan judul: {$title}");
+                                    $set('text', $response['text']);
+                                    $set('meta_description', $response['meta_description']);
+                                    $set('meta_keyword', self::parseKeywords($response['meta_keyword']));
+                                    Notification::make()->title('Konten berhasil di-generate!')->success()->send();
+                                } catch (\Exception $e) {
+                                    Notification::make()->title('Gagal')->body($e->getMessage())->danger()->send();
+                                }
+                            }),
+                    ]),
                 ]),
 
             // ── Step 3: Konten Artikel ───────────────────────────────
@@ -232,6 +200,36 @@ class CreateBlog extends CreateRecord
                         ->columnSpanFull()
                         ->fileAttachmentsDisk('blog')
                         ->fileAttachmentsDirectory('attachments'),
+
+                    // ── Tombol AI: Update judul dari konten ──
+                    Actions::make([
+                        Action::make('ai_generate_title')
+                            ->label('💡 Update Judul dari Konten')
+                            ->color('info')
+                            ->icon('heroicon-o-light-bulb')
+                            ->requiresConfirmation()
+                            ->modalHeading('Update Judul dari Konten')
+                            ->modalDescription('AI akan membuat judul, slug, meta description, dan meta keyword berdasarkan isi artikel di atas. Judul lama akan ditimpa.')
+                            ->action(function (Set $set, Get $get) {
+                                $text = $get('text');
+                                if (empty($text)) {
+                                    Notification::make()->title('Konten kosong')->body('Isi artikel terlebih dahulu.')->warning()->send();
+                                    return;
+                                }
+                                $cleanText = Str::limit(strip_tags($text), 2000);
+                                try {
+                                    $response = (new BlogTitleGenerator)
+                                        ->prompt("Buatkan judul blog berdasarkan konten artikel berikut:\n\n{$cleanText}");
+                                    $set('title', $response['title']);
+                                    $set('slug', Str::slug($response['title']));
+                                    $set('meta_description', $response['meta_description']);
+                                    $set('meta_keyword', self::parseKeywords($response['meta_keyword']));
+                                    Notification::make()->title('Judul berhasil diperbarui!')->success()->send();
+                                } catch (\Exception $e) {
+                                    Notification::make()->title('Gagal')->body($e->getMessage())->danger()->send();
+                                }
+                            }),
+                    ]),
                 ]),
 
             // ── Step 4: Advertisement Cards ──────────────────────────
