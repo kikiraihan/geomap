@@ -5,7 +5,7 @@ namespace App\Filament\Resources\Blogs\Schemas;
 use App\Ai\Agents\BlogContentGenerator;
 use App\Ai\Agents\BlogFullGenerator;
 use App\Ai\Agents\BlogTitleGenerator;
-use Filament\Forms\Components\Actions\Action;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
