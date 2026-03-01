@@ -1,0 +1,113 @@
+# Integrasi Mason ke Blog Resource
+
+Mason adalah block-based, drag-and-drop editor untuk Filament. Akan menggantikan `RichEditor` di field `Isi Artikel` pada Blog.
+
+> [!IMPORTANT]
+> Mason menyimpan data sebagai **JSON**, bukan HTML. Kolom `text` di tabel `blogs` perlu diubah ke `longText` **dan** field `text` pada model harus di-cast ke `array`. Ini adalah **breaking change** — konten lama (HTML) yang sudah ada di database **tidak akan tampil dengan benar** setelah migrasi.
+
+## Proposed Changes
+
+---
+
+### 1. Instalasi Package
+
+```bash
+composer require awcodes/mason
+php artisan vendor:publish --tag="mason-config"
+```
+
+---
+
+### 2. Database Migration
+
+#### [NEW] Migration: change `text` column to `longText`
+`database/migrations/..._change_text_to_longtext_in_blogs_table.php`
+
+Mengubah tipe kolom `text` → `longText` sesuai rekomendasi Mason.
+
+---
+
+### 3. Model
+
+#### [MODIFY] Blog.php
+[app/Models/Blog.php](file:///Users/mohzulkiflikatili/1SiteKiki/geomap-new/app/Models/Blog.php)
+
+Tambah cast `'text' => 'array'` di `$casts`. Mason menyimpan JSON.
+
+---
+
+### 4. Filament Custom Theme CSS
+
+#### [MODIFY] app.css
+[resources/css/app.css](file:///Users/mohzulkiflikatili/1SiteKiki/geomap-new/resources/css/app.css)
+
+Tambahkan import CSS Mason dan `@source` untuk blade Mason:
+```css
+@import '../../../../vendor/awcodes/mason/resources/css/plugin.css';
+@source '../../../../vendor/awcodes/mason/resources/**/*.blade.php';
+```
+
+> [!NOTE]
+> Karena project sudah menggunakan `@import 'tailwindcss'` (Tailwind v4), Mason sudah bisa bekerja tanpa setup custom theme terpisah — cukup import CSS-nya ke [app.css](file:///Users/mohzulkiflikatili/1SiteKiki/geomap-new/resources/css/app.css).
+
+---
+
+### 5. Brick Classes
+
+#### [NEW] `app/Mason/Heading.php`
+Brick untuk heading (H1–H4) dengan field: `level` (radio) + `text` (TextInput).
+
+#### [NEW] `app/Mason/Paragraph.php`
+Brick untuk paragraf biasa dengan field: `content` (RichEditor/Textarea).
+
+#### [NEW] `app/Mason/ImageBlock.php`
+Brick untuk gambar dengan field: `image` (FileUpload) + `caption` (TextInput).
+
+#### [NEW] `app/Mason/BrickCollection.php`
+Helper class yang mengembalikan array semua bricks (dipakai di Form & Infolist).
+
+---
+
+### 6. Mason Preview Layout
+
+#### [NEW] `resources/views/layouts/mason-preview.blade.php`
+Layout iframe yang di-inject Mason untuk preview di editor. Harus meng-include app styles.
+
+---
+
+### 7. BlogForm
+
+#### [MODIFY] BlogForm.php
+[app/Filament/Resources/Blogs/Schemas/BlogForm.php](file:///Users/mohzulkiflikatili/1SiteKiki/geomap-new/app/Filament/Resources/Blogs/Schemas/BlogForm.php)
+
+- Hapus import `RichEditor`
+- Tambah import `Mason`
+- Ganti `RichEditor::make('text')` dengan:
+```php
+Mason::make('text')
+    ->label('Isi Artikel')
+    ->previewLayout('layouts.mason-preview')
+    ->doubleClickToEdit()
+    ->columnSpanFull()
+    ->bricks(BrickCollection::make())
+```
+
+---
+
+### 8. BlogInfolist
+
+#### [MODIFY] BlogInfolist.php
+[app/Filament/Resources/Blogs/Schemas/BlogInfolist.php](file:///Users/mohzulkiflikatili/1SiteKiki/geomap-new/app/Filament/Resources/Blogs/Schemas/BlogInfolist.php)
+
+- Ganti `TextEntry::make('text')->html()` dengan `MasonEntry::make('text')` + bricks.
+
+---
+
+## Verification Plan
+
+### Manual Verification
+1. `php artisan migrate` (run migration)
+2. `npm run build` (compile CSS dengan Mason plugin.css)
+3. Login ke `/admin`, buka **Blog → Create**
+4. Verifikasi field "Isi Artikel" menampilkan Mason editor (bukan RichEditor)
+5. Tambah beberapa block (Heading, Paragraph, Image), save, buka View untuk cek MasonEntry
