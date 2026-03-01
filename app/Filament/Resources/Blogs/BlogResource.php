@@ -11,6 +11,7 @@ use App\Filament\Resources\Blogs\Schemas\BlogInfolist;
 use App\Filament\Resources\Blogs\Tables\BlogsTable;
 use App\Models\Blog;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -30,7 +31,7 @@ class BlogResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Artikel';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static UnitEnum|string|null $navigationGroup = 'Konten';
 
     protected static ?int $navigationSort = 1;
 

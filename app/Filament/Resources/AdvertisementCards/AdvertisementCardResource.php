@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AdvertisementCards;
 
 use App\Filament\Resources\AdvertisementCards\Pages\CreateAdvertisementCard;
+use UnitEnum;
 use App\Filament\Resources\AdvertisementCards\Pages\EditAdvertisementCard;
 use App\Filament\Resources\AdvertisementCards\Pages\ListAdvertisementCards;
 use App\Filament\Resources\AdvertisementCards\Pages\ViewAdvertisementCard;
@@ -30,7 +31,7 @@ class AdvertisementCardResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Iklan Card';
 
-    protected static ?string $navigationGroup = 'Konten';
+    protected static UnitEnum|string|null $navigationGroup = 'Konten';
 
     protected static ?string $navigationParentItem = 'Blog';
 
