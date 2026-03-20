@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Blog;
+use App\Models\SiteSetting;
 use Illuminate\Support\Str;
 
 class GuestController extends Controller
@@ -17,7 +18,11 @@ class GuestController extends Controller
             ->take(3)
             ->get();
 
-        return view('guest.home', compact('latestBlogs'));
+        $settings = SiteSetting::whereIn('group', ['landing', 'seo', 'footer'])
+            ->pluck('value', 'key')
+            ->toArray();
+
+        return view('guest.home', compact('latestBlogs', 'settings'));
     }
 
     /**
