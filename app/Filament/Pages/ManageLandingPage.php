@@ -2,11 +2,13 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\FontAwesomeIcon;
 use App\Models\SiteSetting;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -22,7 +24,7 @@ use Filament\Schemas\Schema;
 
 class ManageLandingPage extends Page
 {
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-home';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-view-columns'; #'heroicon-o-home-modern'; #'heroicon-o-squares-2x2';
     protected static string | \UnitEnum | null $navigationGroup = 'Konten';
     protected static ?int $navigationSort = 0;
     protected static ?string $navigationLabel = 'Landing Page';
@@ -97,9 +99,11 @@ class ManageLandingPage extends Page
                             Repeater::make('features.items')
                                 ->label('Daftar Fitur')
                                 ->schema([
-                                    TextInput::make('icon')
-                                        ->label('Icon (FontAwesome class)')
-                                        ->placeholder('fas fa-award'),
+                                    Select::make('icon')
+                                        ->label('Icon (FontAwesome)')
+                                        ->options(FontAwesomeIcon::options())
+                                        ->searchable()
+                                        ->allowHtml(),
                                     TextInput::make('title')
                                         ->label('Judul')
                                         ->required(),
@@ -118,9 +122,11 @@ class ManageLandingPage extends Page
                         ->schema([
                             TextInput::make('about.heading')
                                 ->label('Heading'),
-                            TextInput::make('about.icon')
-                                ->label('Icon (FontAwesome class)')
-                                ->placeholder('fas fa-user-friends'),
+                            Select::make('about.icon')
+                                ->label('Icon (FontAwesome)')
+                                ->options(FontAwesomeIcon::options())
+                                ->searchable()
+                                ->allowHtml(),
                             RichEditor::make('about.paragraph_1')
                                 ->label('Paragraf 1'),
                             RichEditor::make('about.paragraph_2')
@@ -143,9 +149,11 @@ class ManageLandingPage extends Page
                         ->schema([
                             TextInput::make('map_types.heading')
                                 ->label('Heading'),
-                            TextInput::make('map_types.icon')
-                                ->label('Icon (FontAwesome class)')
-                                ->placeholder('fas fa-map-marked-alt'),
+                            Select::make('map_types.icon')
+                                ->label('Icon (FontAwesome)')
+                                ->options(FontAwesomeIcon::options())
+                                ->searchable()
+                                ->allowHtml(),
                             Textarea::make('map_types.intro_text')
                                 ->label('Teks Intro')
                                 ->rows(2),
