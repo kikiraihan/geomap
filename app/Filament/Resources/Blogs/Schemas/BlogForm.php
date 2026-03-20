@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Blogs\Schemas;
 use App\Ai\Agents\BlogContentGenerator;
 use App\Ai\Agents\BlogFullGenerator;
 use App\Ai\Agents\BlogTitleGenerator;
+use App\Enums\BgColor;
 use App\Enums\FontAwesomeIcon;
+use App\Enums\TextColor;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -280,25 +282,29 @@ class BlogForm
 
                                 Grid::make(4)
                                     ->schema([
-                                        TextInput::make('card_bg_color')
+                                        Select::make('card_bg_color')
                                             ->label('BG Card')
+                                            ->options(BgColor::options())
                                             ->default('bg-alt')
-                                            ->maxLength(30),
+                                            ->allowHtml(),
 
-                                        TextInput::make('card_text_color')
+                                        Select::make('card_text_color')
                                             ->label('Text Card')
+                                            ->options(TextColor::options())
                                             ->default('text-primary-dark')
-                                            ->maxLength(30),
+                                            ->allowHtml(),
 
-                                        TextInput::make('button_bg_color')
+                                        Select::make('button_bg_color')
                                             ->label('BG Tombol')
+                                            ->options(BgColor::options())
                                             ->default('bg-accent')
-                                            ->maxLength(30),
+                                            ->allowHtml(),
 
-                                        TextInput::make('button_text_color')
+                                        Select::make('button_text_color')
                                             ->label('Text Tombol')
+                                            ->options(TextColor::options())
                                             ->default('text-white')
-                                            ->maxLength(30),
+                                            ->allowHtml(),
                                     ]),
 
                                 TextInput::make('sort_order')

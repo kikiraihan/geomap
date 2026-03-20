@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\AdvertisementCards\Schemas;
 
+use App\Enums\BgColor;
 use App\Enums\FontAwesomeIcon;
+use App\Enums\TextColor;
 use App\Models\Blog;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -102,25 +104,29 @@ class AdvertisementCardForm
                     ->schema([
                         Grid::make(4)
                             ->schema([
-                                TextInput::make('card_bg_color')
+                                Select::make('card_bg_color')
                                     ->label('BG Card')
+                                    ->options(BgColor::options())
                                     ->default('bg-alt')
-                                    ->maxLength(30),
+                                    ->allowHtml(),
 
-                                TextInput::make('card_text_color')
+                                Select::make('card_text_color')
                                     ->label('Text Card')
+                                    ->options(TextColor::options())
                                     ->default('text-primary-dark')
-                                    ->maxLength(30),
+                                    ->allowHtml(),
 
-                                TextInput::make('button_bg_color')
+                                Select::make('button_bg_color')
                                     ->label('BG Tombol')
+                                    ->options(BgColor::options())
                                     ->default('bg-accent')
-                                    ->maxLength(30),
+                                    ->allowHtml(),
 
-                                TextInput::make('button_text_color')
+                                Select::make('button_text_color')
                                     ->label('Text Tombol')
+                                    ->options(TextColor::options())
                                     ->default('text-white')
-                                    ->maxLength(30),
+                                    ->allowHtml(),
                             ]),
                     ])
                     ->collapsible()
