@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\AdvertisementCards\Schemas;
 
+use App\Enums\FontAwesomeIcon;
 use App\Models\Blog;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -47,11 +48,12 @@ class AdvertisementCardForm
                                     ->maxLength(255)
                                     ->placeholder('Butuh Jasa Peta?'),
 
-                                TextInput::make('icon')
+                                Select::make('icon')
                                     ->label('Icon Card (FontAwesome)')
+                                    ->options(FontAwesomeIcon::options())
                                     ->default('fas fa-map-marked-alt')
-                                    ->maxLength(100)
-                                    ->helperText('Contoh: fas fa-map-marked-alt'),
+                                    ->searchable()
+                                    ->allowHtml(),
                             ]),
 
                         Textarea::make('message')
@@ -87,11 +89,12 @@ class AdvertisementCardForm
                                     ->default('Hubungi Kami')
                                     ->maxLength(100),
 
-                                TextInput::make('button_icon')
+                                Select::make('button_icon')
                                     ->label('Icon Tombol (FontAwesome)')
+                                    ->options(FontAwesomeIcon::options())
                                     ->default('fab fa-whatsapp')
-                                    ->maxLength(100)
-                                    ->helperText('Contoh: fab fa-whatsapp'),
+                                    ->searchable()
+                                    ->allowHtml(),
                             ]),
                     ]),
 

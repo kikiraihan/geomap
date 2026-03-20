@@ -69,7 +69,11 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('16rem')
             // ->subNavigationPosition(SubNavigationPosition::End)
             // ->spa(hasPrefetching: true)
-            ->favicon(asset('logo-geomap-square.webp')) 
+            ->favicon(asset('logo-geomap-square.webp'))
+            ->renderHook(
+                'panels::head.end',
+                fn (): string => '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">',
+            )
             ;
     }
 }

@@ -5,11 +5,13 @@ namespace App\Filament\Resources\Blogs\Schemas;
 use App\Ai\Agents\BlogContentGenerator;
 use App\Ai\Agents\BlogFullGenerator;
 use App\Ai\Agents\BlogTitleGenerator;
+use App\Enums\FontAwesomeIcon;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -233,11 +235,12 @@ class BlogForm
                                             ->maxLength(255)
                                             ->placeholder('Butuh Jasa Peta?'),
 
-                                        TextInput::make('icon')
+                                        Select::make('icon')
                                             ->label('Icon Card (FontAwesome)')
+                                            ->options(FontAwesomeIcon::options())
                                             ->default('fas fa-map-marked-alt')
-                                            ->maxLength(100)
-                                            ->helperText('Contoh: fas fa-map-marked-alt'),
+                                            ->searchable()
+                                            ->allowHtml(),
                                     ]),
 
                                 Textarea::make('message')
@@ -267,11 +270,12 @@ class BlogForm
                                             ->default('Hubungi Kami')
                                             ->maxLength(100),
 
-                                        TextInput::make('button_icon')
+                                        Select::make('button_icon')
                                             ->label('Icon Tombol (FontAwesome)')
+                                            ->options(FontAwesomeIcon::options())
                                             ->default('fab fa-whatsapp')
-                                            ->maxLength(100)
-                                            ->helperText('Contoh: fab fa-whatsapp'),
+                                            ->searchable()
+                                            ->allowHtml(),
                                     ]),
 
                                 Grid::make(4)
