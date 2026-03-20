@@ -21,6 +21,12 @@
     <meta property="og:site_name" content="GeoMap.web.id" />
 
     <link rel="shortcut icon" href="{{ asset('logo-geomap-square.webp') }}" />
+    <link rel="icon" type="image/webp" href="{{ asset('logo-geomap-square.webp') }}" />
+    <link rel="apple-touch-icon" href="{{ asset('logo-geomap-square.webp') }}" />
+    <meta name="msapplication-TileImage" content="{{ asset('logo-geomap-square.webp') }}" />
+    <meta property="og:image" content="{{ $ogimage ?? asset('logo-geomap-square.webp') }}" />
+    <meta property="og:image:width" content="200" />
+    <meta property="og:image:height" content="200" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -127,8 +133,8 @@
     {{ $footer ?? '' }}
 
     {{-- Floating WhatsApp Button --}}
-    <a href="https://api.whatsapp.com/send?phone=+6285298972355&text=Halo,%20saya%20ingin%20membuat%20peta" 
-       target="_blank" 
+    <a href="https://api.whatsapp.com/send?phone={{ $waPhone ?? config('site.whatsapp_number') }}&text={{ urlencode($waMessage ?? config('site.whatsapp_message')) }}"
+       target="_blank"
        title="Hubungi Kami via WhatsApp"
        class="fixed bottom-6 right-4 z-50 flex items-center justify-center group hover:brightness-110 transition-all duration-300">
         <!-- Pulse Indicator -->

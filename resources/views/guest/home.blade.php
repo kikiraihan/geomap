@@ -32,7 +32,7 @@
                             Mulai buat Peta Anda Sekarang Juga
                         </p>
                         <div class="flex items-center justify-center mt-12">
-                            <a href="https://api.whatsapp.com/send?phone=+6285298972355&text=Halo,%20saya%20ingin%20membuat%20peta"
+                            <a href="https://api.whatsapp.com/send?phone={{ config('site.whatsapp_number') }}&text={{ urlencode(config('site.whatsapp_message')) }}"
                                 class="text-lg bg-accent text-white hover-bg-accent font-bold uppercase px-8 py-3 rounded-md shadow-lg hover-glow-accent outline-none focus:outline-none lg:mr-1 lg:mb-0 ml-3 mb-3 border border-accent"
                                 >
                                 Hubungi Kami
@@ -398,7 +398,7 @@
                         Untuk proses negosiasi dan pemesanan, jangan sungkan untuk sekedar bertanya melalui no WhatsApp 0852-9897-2355 atau klik link dibawah ini :
                     </p>
                     <div class="flex items-center justify-center mt-8">
-                        <a href="https://api.whatsapp.com/send?phone=+6285298972355&text=Halo,%20saya%20ingin%20membuat%20peta"
+                        <a href="https://api.whatsapp.com/send?phone={{ config('site.whatsapp_number') }}&text={{ urlencode(config('site.whatsapp_message')) }}"
                             class="text-lg bg-accent text-white hover-bg-accent font-bold uppercase px-8 py-3 rounded-md shadow-lg hover-glow-accent outline-none focus:outline-none border border-accent"
                             style="transition: all 0.3s ease;"
                             >
