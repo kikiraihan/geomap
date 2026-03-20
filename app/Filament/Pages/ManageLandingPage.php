@@ -279,6 +279,7 @@ class ManageLandingPage extends Page
                                 ->placeholder('@geomap_web.id'),
                         ]),
                 ])
+                ->vertical()
                 ->persistTabInQueryString(),
         ]);
     }
