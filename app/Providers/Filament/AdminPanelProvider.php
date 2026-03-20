@@ -65,6 +65,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             // ->databaseTransactions()
             ->unsavedChangesAlerts()
+            ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('16rem')
             // ->subNavigationPosition(SubNavigationPosition::End)
             // ->spa(hasPrefetching: true)
             ->favicon(asset('logo-geomap-square.webp')) 
