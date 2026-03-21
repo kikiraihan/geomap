@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Blogs\Schemas;
 
+use Filament\Infolists\Components\ColorEntry;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -112,23 +113,22 @@ class BlogInfolist
                                             ->label('Icon Tombol (FontAwesome)'),
                                     ]),
 
-                                Grid::make(4)
+                                Grid::make(5)
                                     ->schema([
-                                        TextEntry::make('card_bg_color')
-                                            ->label('BG Card')
-                                            ->badge(),
+                                        ColorEntry::make('card_bg_color')
+                                            ->label('BG Card'),
 
-                                        TextEntry::make('card_text_color')
-                                            ->label('Text Card')
-                                            ->badge(),
+                                        ColorEntry::make('card_text_color')
+                                            ->label('Text Card'),
 
-                                        TextEntry::make('button_bg_color')
-                                            ->label('BG Tombol')
-                                            ->badge(),
+                                        ColorEntry::make('icon_color')
+                                            ->label('Warna Icon'),
 
-                                        TextEntry::make('button_text_color')
-                                            ->label('Text Tombol')
-                                            ->badge(),
+                                        ColorEntry::make('button_bg_color')
+                                            ->label('BG Tombol'),
+
+                                        ColorEntry::make('button_text_color')
+                                            ->label('Text Tombol'),
                                     ]),
 
                                 TextEntry::make('sort_order')

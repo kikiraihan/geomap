@@ -5,10 +5,9 @@ namespace App\Filament\Resources\Blogs\Schemas;
 use App\Ai\Agents\BlogContentGenerator;
 use App\Ai\Agents\BlogFullGenerator;
 use App\Ai\Agents\BlogTitleGenerator;
-use App\Enums\BgColor;
 use App\Enums\FontAwesomeIcon;
-use App\Enums\TextColor;
 use Filament\Actions\Action;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -280,31 +279,27 @@ class BlogForm
                                             ->allowHtml(),
                                     ]),
 
-                                Grid::make(4)
+                                Grid::make(5)
                                     ->schema([
-                                        Select::make('card_bg_color')
+                                        ColorPicker::make('card_bg_color')
                                             ->label('BG Card')
-                                            ->options(BgColor::options())
-                                            ->default('bg-alt')
-                                            ->allowHtml(),
+                                            ->default('#E8DFD6'),
 
-                                        Select::make('card_text_color')
+                                        ColorPicker::make('card_text_color')
                                             ->label('Text Card')
-                                            ->options(TextColor::options())
-                                            ->default('text-primary-dark')
-                                            ->allowHtml(),
+                                            ->default('#2B1E1A'),
 
-                                        Select::make('button_bg_color')
+                                        ColorPicker::make('icon_color')
+                                            ->label('Warna Icon')
+                                            ->default('#2B1E1A'),
+
+                                        ColorPicker::make('button_bg_color')
                                             ->label('BG Tombol')
-                                            ->options(BgColor::options())
-                                            ->default('bg-accent')
-                                            ->allowHtml(),
+                                            ->default('#E3A12B'),
 
-                                        Select::make('button_text_color')
+                                        ColorPicker::make('button_text_color')
                                             ->label('Text Tombol')
-                                            ->options(TextColor::options())
-                                            ->default('text-white')
-                                            ->allowHtml(),
+                                            ->default('#FFFFFF'),
                                     ]),
 
                                 TextInput::make('sort_order')

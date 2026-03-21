@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\AdvertisementCards\Schemas;
 
+use Filament\Infolists\Components\ColorEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -39,10 +40,11 @@ class AdvertisementCardInfolist
 
                 Section::make('Warna')
                     ->schema([
-                        TextEntry::make('card_bg_color')->label('BG Card'),
-                        TextEntry::make('card_text_color')->label('Text Card'),
-                        TextEntry::make('button_bg_color')->label('BG Tombol'),
-                        TextEntry::make('button_text_color')->label('Text Tombol'),
+                        ColorEntry::make('card_bg_color')->label('BG Card'),
+                        ColorEntry::make('card_text_color')->label('Text Card'),
+                        ColorEntry::make('icon_color')->label('Warna Icon'),
+                        ColorEntry::make('button_bg_color')->label('BG Tombol'),
+                        ColorEntry::make('button_text_color')->label('Text Tombol'),
                     ]),
 
                 Section::make('Timestamps')

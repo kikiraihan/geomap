@@ -14,6 +14,7 @@ class AdvertisementCard extends Model
         'blog_id',
         'title',
         'icon',
+        'icon_color',
         'message',
         'whatsapp_number',
         'whatsapp_message',

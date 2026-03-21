@@ -190,13 +190,13 @@
                         {{-- CTA Widget(s) --}}
                         @if($blog->advertisementCards->isNotEmpty())
                             @foreach($blog->advertisementCards as $adCard)
-                            <div class="{{ $adCard->card_bg_color }} rounded-xl p-6 border border-secondary-brown border-opacity-10 shadow-sm relative overflow-hidden">
-                                <div class="absolute -right-4 -top-4 opacity-[0.03] text-secondary-brown">
-                                    <i class="{{ $adCard->icon }} text-8xl"></i>
+                            <div style="background-color: {{ $adCard->card_bg_color }}" class="rounded-xl p-6 border border-secondary-brown border-opacity-10 shadow-sm relative overflow-hidden">
+                                <div class="absolute -right-4 -top-4 opacity-[0.03]">
+                                    <i class="{{ $adCard->icon }} text-8xl" style="color: {{ $adCard->icon_color }}"></i>
                                 </div>
-                                <h3 class="font-bold text-xl {{ $adCard->card_text_color }} mb-2 relative z-10">{{ $adCard->title }}</h3>
+                                <h3 style="color: {{ $adCard->card_text_color }}" class="font-bold text-xl mb-2 relative z-10">{{ $adCard->title }}</h3>
                                 <p class="text-sm text-body font-light mb-5 relative z-10 leading-relaxed">{{ $adCard->message }}</p>
-                                <a href="https://api.whatsapp.com/send?phone={{ urlencode($adCard->whatsapp_number) }}&text={{ urlencode($adCard->whatsapp_message ?? '') }}" target="_blank" class="block w-full text-center {{ $adCard->button_bg_color }} {{ $adCard->button_text_color }} font-semibold py-2.5 rounded-lg hover-glow-accent transition-all relative z-10 shadow-sm">
+                                <a href="https://api.whatsapp.com/send?phone={{ urlencode($adCard->whatsapp_number) }}&text={{ urlencode($adCard->whatsapp_message ?? '') }}" target="_blank" style="background-color: {{ $adCard->button_bg_color }}; color: {{ $adCard->button_text_color }}" class="block w-full text-center font-semibold py-2.5 rounded-lg hover-glow-accent transition-all relative z-10 shadow-sm">
                                     <i class="{{ $adCard->button_icon }} mr-2"></i> {{ $adCard->button_text }}
                                 </a>
                             </div>
@@ -243,15 +243,16 @@
             <div class="lg:hidden mt-10 max-w-[800px] mx-auto px-4">
                 <div class="space-y-4">
                     @foreach($blog->advertisementCards as $adCard)
-                    <div class="{{ $adCard->card_bg_color }} rounded-xl p-5 border border-secondary-brown border-opacity-10 shadow-sm relative overflow-hidden">
-                        <div class="absolute -right-4 -top-4 opacity-[0.03] text-secondary-brown">
-                            <i class="{{ $adCard->icon }} text-8xl"></i>
+                    <div style="background-color: {{ $adCard->card_bg_color }}" class="rounded-xl p-5 border border-secondary-brown border-opacity-10 shadow-sm relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 opacity-[0.03]">
+                            <i class="{{ $adCard->icon }} text-8xl" style="color: {{ $adCard->icon_color }}"></i>
                         </div>
-                        <h3 class="font-bold text-lg {{ $adCard->card_text_color }} mb-2 relative z-10">{{ $adCard->title }}</h3>
+                        <h3 style="color: {{ $adCard->card_text_color }}" class="font-bold text-lg mb-2 relative z-10">{{ $adCard->title }}</h3>
                         <p class="text-sm text-body font-light mb-4 relative z-10 leading-relaxed">{{ $adCard->message }}</p>
                         <a href="https://api.whatsapp.com/send?phone={{ urlencode($adCard->whatsapp_number) }}&text={{ urlencode($adCard->whatsapp_message ?? '') }}"
                            target="_blank"
-                           class="block w-full text-center {{ $adCard->button_bg_color }} {{ $adCard->button_text_color }} font-semibold py-2.5 rounded-lg hover-glow-accent transition-all relative z-10 shadow-sm">
+                           style="background-color: {{ $adCard->button_bg_color }}; color: {{ $adCard->button_text_color }}"
+                           class="block w-full text-center font-semibold py-2.5 rounded-lg hover-glow-accent transition-all relative z-10 shadow-sm">
                             <i class="{{ $adCard->button_icon }} mr-2"></i> {{ $adCard->button_text }}
                         </a>
                     </div>
