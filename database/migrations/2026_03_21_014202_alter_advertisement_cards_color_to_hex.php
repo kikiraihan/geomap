@@ -13,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('advertisement_cards', function (Blueprint $table) {
-            $table->string('icon_color', 30)->default('#2B1E1A')->after('icon');
+            $table->string('icon_color', 30)->default('#decfc0')->after('icon');
             $table->string('card_bg_color', 30)->default('#E8DFD6')->change();
             $table->string('card_text_color', 30)->default('#2B1E1A')->change();
             $table->string('button_bg_color', 30)->default('#E3A12B')->change();
