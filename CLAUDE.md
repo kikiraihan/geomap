@@ -33,8 +33,14 @@
 - **Landing page & `/produk`** use the "map sheet" theme: `<x-geomap-layout>`
   (`resources/views/components/geomap-layout.blade.php`), static assets
   `public/css/geomap/landing.css` + `public/js/geomap/landing.js` (no Vite build — the PHP
-  image has no Node). Blog pages still use `layouts/guest` (`<x-guest-layout>`).
-  The pre-revamp home view is kept as `guest/home-legacy.blade.php` for reference.
+  image has no Node). `/blog` (index, "Peta Indeks Lembar") uses it too; the blog detail page
+  still uses `layouts/guest` (`<x-guest-layout>`, Tailwind 2 CDN). Old index kept as
+  `guest/blog-list-legacy.blade.php`, the pre-revamp home view as `guest/home-legacy.blade.php`.
+- **Blog thumbnails**: `App\Support\BlogThumbnail` writes a ≤720px JPEG to
+  `thumbs/<original>.jpg` on the `blog` disk when a post's `gambar` is saved; `$blog->thumb_url`
+  falls back to the original while none exists. Backfill: `php artisan blog:thumbnails`
+  (run by `make deploy`). List queries select only the columns they need and use
+  `LENGTH(text) as text_length` for `read_minutes` instead of loading the article body.
 - Every landing section except the hero can be hidden from admin → Landing Page →
   "Tampilan Section" (`landing_sections.show_<key>`, missing key = shown). A field the admin
   saved empty means "hide"; a key never saved falls back to the view's default.

@@ -1,95 +1,128 @@
-<x-guest-layout>
+{{--
+    Daftar blog — tema "lembar peta" (revamp 2026-12), konsep "Peta Indeks Lembar":
+    setiap artikel = satu lembar peta bernomor. Grid indeks di header terhubung ke
+    register artikel di bawahnya (hover/klik), gambar muncul mengikuti kursor.
+    URL, nama route, title & meta description dipertahankan dari versi lama.
+--}}
+@php
+    $blogSection = $settings['landing_blog'] ?? [];
+    $isFirstPage = $blog->onFirstPage();
+    $featured = $isFirstPage ? $blog->first() : null;
+    $rows = $isFirstPage ? $blog->slice(1) : $blog;
+    $sheetNo = fn ($post) => 'L-'.str_pad((string) $post->id, 3, '0', STR_PAD_LEFT);
+    $date = fn ($post) => $post->updated_at->locale('id')->translatedFormat('d M Y');
+    // meta_description lama kadang berisi tag/entitas HTML (mis. &nbsp;) — jadikan teks polos.
+    $excerpt = fn ($post, int $limit) => \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $post->meta_description), ENT_QUOTES | ENT_HTML5, 'UTF-8'))), $limit);
+@endphp
 
+<x-geomap-layout :settings="$settings" :products="$products" active="blog">
     <x-slot name="metatitle">Blog — GeoMap Jasa Pembuatan Peta ArcGIS</x-slot>
     <x-slot name="metadeskripsi">Baca artikel, portofolio, dan proses pekerjaan kami di blog GeoMap.web.id — Jasa Pembuatan Peta Profesional.</x-slot>
+    @if ($featured)
+        <x-slot name="head">
+            <link rel="preload" as="image" href="{{ $featured->thumb_url }}">
+        </x-slot>
+    @endif
 
-    <x-slot name="header">
-        @include('layouts.guest-nav',['warna'=>''])
-    </x-slot>
-
-    <x-slot name="footer">
-        <div class="bg-primary-dark pb-6 pt-28">
-            @include('layouts.guest-footer')
-        </div>
-    </x-slot>
-
-    <x-slot name="stylehalaman">
-    </x-slot>
-
-    <x-slot name="scripthalaman">
-    </x-slot>
-
-    {{-- Hero Banner --}}
-    <div class="relative pt-16 pb-6 flex content-center items-center justify-center overflow-hidden" style="min-height: 15vh;">
-        <div class="absolute top-0 w-full h-full bg-center bg-cover"
-        style='background-image: url("{{asset('/images/landing1.jpeg')}}"); transform: scale(1.05); animation: zoomIn 20s ease-out forwards; @keyframes zoomIn { to { transform: scale(1) } }'>
-        <span id="blackOverlay" class="w-full h-full absolute opacity-90 bg-primary-dark"></span>
-        <div class="map-grid-overlay"></div>
-    </div>
-    
-    <div class="container relative mx-auto mt-16 mb-24" data-aos="zoom-out" data-aos-duration="1500">
-        <div class="items-center flex flex-wrap">
-            <div class="w-full lg:w-8/12 px-4 ml-auto mr-auto text-center">
-                <div class="pr-12">
-                    <h1 class="text-white font-bold text-5xl tracking-tight">
-                        Blog
-                    </h1>
-                    <p class="mt-4 text-lg text-gray-300 font-light">
-                        Sharing Artikel, Proses Pekerjaan, Portofolio dll.
-                    </p>
-                </div>
+    {{-- ================= HEADER + PETA INDEKS ================= --}}
+    <header class="page-head blog-head">
+        <svg class="contour" data-contour data-seed="9" data-stroke="#C9BEA6" aria-hidden="true"></svg>
+        <div class="wrap blog-head-grid">
+            <div>
+                <span class="mono kicker"><i class="tick"></i>Catatan Lapangan · {{ $blog->total() }} artikel</span>
+                <h1 class="h-xl" style="margin-top:24px">Blog</h1>
+                <p>{{ $blogSection['description'] ?? 'Sharing artikel, proses pekerjaan, dan portofolio pemetaan GeoMap.' }}</p>
             </div>
+            @if ($blog->count() > 0)
+                <nav class="sheet-index" aria-label="Peta indeks artikel di halaman ini">
+                    <div class="t mono"><span>Peta indeks lembar</span><span>Hal. {{ $blog->currentPage() }}/{{ $blog->lastPage() }}</span></div>
+                    <ol class="cells">
+                        @foreach ($blog as $post)
+                            <li><a href="#lembar-{{ $post->id }}" data-sheet="{{ $post->id }}" title="{{ $post->title }}">{{ str_pad((string) (($blog->firstItem() ?? 1) + $loop->index), 2, '0', STR_PAD_LEFT) }}</a></li>
+                        @endforeach
+                    </ol>
+                    <div class="b mono"><span>□ lembar</span><span>■ dipilih</span></div>
+                </nav>
+            @endif
         </div>
-    </div>
-    
-    <div class="top-auto bottom-0 left-0 right-0 w-full absolute pointer-events-none overflow-hidden"
-    style="height: 70px; transform: translateZ(0px);">
-    <svg class="absolute bottom-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg"
-    preserveAspectRatio="none" version="1.1" viewBox="0 0 2560 100" x="0" y="0">
-    <polygon style="fill: var(--bg-alt);" points="2560 0 2560 100 0 100"></polygon>
-</svg>
-</div>
+    </header>
 
+    @if ($blog->count() === 0)
+        <section class="sec"><div class="wrap"><div class="empty">Belum ada artikel yang diterbitkan.</div></div></section>
+    @else
 
-</div>
-
-
-
-{{-- Blog Grid --}}
-<div class="py-4 md:px-28 bg-alt">
-    <div class="md:grid sm:grid-cols-2 lg:grid-cols-3 gap-6 -mt-20">
-        
-        @foreach ($blog as $key => $item)
-        <a class="cursor-pointer flex justify-center mb-6 w-full" href="{{ route('guest.blog.show', ['id'=>$item->id]) }}" data-aos="fade-up" data-aos-delay="{{ min($key * 100, 600) }}">
-            <div class="relative glass-card flex flex-col justify-between hover-glow-accent w-full rounded-lg overflow-hidden transition-all duration-300 border border-secondary-brown border-opacity-10 shadow-lg">
-                
-                <img alt="{{ $item->title }}" src="{{ $item->gambar_url }}" class="w-full align-middle h-56 object-cover object-center">
-                
-                <div class="p-4 flex-grow flex flex-col justify-between">
-                    <h2 class="block text-primary-dark hover-text-accent font-bold md:text-base lg:text-lg tracking-wide mb-3 transition-colors duration-300">
-                        {{ $item->title }}
-                    </h2>
-                    
-                    <div class="w-full flex justify-between mt-auto pt-2 border-t border-secondary-brown border-opacity-10">
-                        <p class="text-sm font-light text-body opacity-70">
-                            {{ $item->created_at->locale('id')->diffForHumans() }}
-                        </p>
-                        <div class="flex items-center text-accent">
-                            <i class="fas fa-user text-xs mr-2"></i>
-                            <p class="font-medium text-sm">GeoMap</p>
+        {{-- ================= ARTIKEL TERBARU (halaman 1 saja) ================= --}}
+        @if ($featured)
+            <section class="sec feat-sec" aria-labelledby="h-terbaru">
+                <div class="wrap">
+                    <a class="feat" href="{{ route('guest.blog.show', ['id' => $featured->id]) }}" id="lembar-{{ $featured->id }}" data-row="{{ $featured->id }}">
+                        <div class="feat-sheet">
+                            <div class="ticks mono" aria-hidden="true"><span>{{ $sheetNo($featured) }}</span><span>Terbaru</span><span>{{ $date($featured) }}</span></div>
+                            <div class="clip">
+                                <img src="{{ $featured->thumb_url }}" alt="{{ $featured->title }}" width="720" height="450" fetchpriority="high" decoding="async">
+                            </div>
                         </div>
-                    </div>
+                        <div class="feat-body">
+                            <span class="mono kicker">Lembar {{ $sheetNo($featured) }} — artikel terbaru</span>
+                            <h2 class="h-l" id="h-terbaru">{{ $featured->title }}</h2>
+                            @if ($featured->meta_description)
+                                <p>{{ $excerpt($featured, 200) }}</p>
+                            @endif
+                            <div class="feat-meta mono">
+                                <span>Diperbarui {{ $date($featured) }}</span>
+                                <span>± {{ $featured->read_minutes }} menit baca</span>
+                            </div>
+                            <span class="btn btn-or">Baca artikel →</span>
+                        </div>
+                    </a>
                 </div>
-            </div>
-        </a>
-        @endforeach
-        
-    </div>
-    
-    
-    <div class="px-3 py-2">
-        {{ $blog->links() }}
-    </div>
-</div>
+            </section>
+        @endif
 
-</x-guest-layout>
+        {{-- ================= REGISTER ARTIKEL ================= --}}
+        @if ($rows->isNotEmpty())
+            <section class="sec reg-sec" aria-labelledby="h-register">
+                <div class="wrap">
+                    <div class="reg-top">
+                        <h2 class="mono kicker" id="h-register">Register lembar · {{ $rows->count() }} artikel di halaman ini</h2>
+                        <label class="reg-search">
+                            <span class="mono">Cari</span>
+                            <input type="search" data-reg-filter placeholder="judul artikel…" autocomplete="off" aria-label="Cari judul artikel di halaman ini">
+                        </label>
+                    </div>
+                    <div class="reg-head mono" aria-hidden="true">
+                        <span>No. lembar</span><span>Judul</span><span>Diperbarui</span><span>Baca</span>
+                    </div>
+                    <ol class="register" data-register>
+                        @foreach ($rows as $post)
+                            <li id="lembar-{{ $post->id }}" data-row="{{ $post->id }}" data-title="{{ \Illuminate\Support\Str::lower($post->title) }}">
+                                <a href="{{ route('guest.blog.show', ['id' => $post->id]) }}" data-preview="{{ $post->thumb_url }}">
+                                    <span class="no mono">{{ $sheetNo($post) }}</span>
+                                    <span class="thumb"><img src="{{ $post->thumb_url }}" alt="" width="160" height="100" loading="lazy" decoding="async"></span>
+                                    <span class="ttl">
+                                        <span class="h">{{ $post->title }}</span>
+                                        @if ($post->meta_description)
+                                            <span class="ex">{{ $excerpt($post, 140) }}</span>
+                                        @endif
+                                    </span>
+                                    <span class="dt mono">{{ $date($post) }}</span>
+                                    <span class="rd mono">{{ $post->read_minutes }} mnt <i aria-hidden="true">→</i></span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ol>
+                    <p class="reg-empty mono" data-reg-empty hidden>Tidak ada judul yang cocok di halaman ini.</p>
+                </div>
+            </section>
+        @endif
+
+        @if ($blog->hasPages())
+            <div class="wrap pager-wrap">
+                {{ $blog->links('guest.partials.pagination') }}
+            </div>
+        @endif
+    @endif
+
+    {{-- Pratinjau gambar yang mengikuti kursor (desktop) --}}
+    <div class="reg-preview" data-reg-preview aria-hidden="true"><img alt=""></div>
+</x-geomap-layout>

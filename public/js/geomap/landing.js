@@ -4,6 +4,7 @@
    2. Parallax background hero
    3. Menu HP
    4. Modal Tools "segera hadir"
+   5. /blog: peta indeks, pratinjau gambar, filter judul
    ============================================================= */
 (function () {
     'use strict';
@@ -148,10 +149,71 @@
         });
     }
 
+
+    // ---------- 5. /blog: peta indeks ↔ register, pratinjau gambar, filter ----------
+    function initBlogIndex() {
+        var register = document.querySelector('[data-register]');
+        var cells = document.querySelectorAll('[data-sheet]');
+        if (!register && !cells.length) return;
+
+        function mark(id, on) {
+            document.querySelectorAll('[data-sheet="' + id + '"]').forEach(function (c) { c.classList.toggle('on', on); });
+            document.querySelectorAll('[data-row="' + id + '"]').forEach(function (r) { r.classList.toggle('on', on); });
+        }
+        document.querySelectorAll('[data-sheet], [data-row]').forEach(function (el) {
+            var id = el.getAttribute('data-sheet') || el.getAttribute('data-row');
+            el.addEventListener('mouseenter', function () { mark(id, true); });
+            el.addEventListener('mouseleave', function () { mark(id, false); });
+            el.addEventListener('focusin', function () { mark(id, true); });
+            el.addEventListener('focusout', function () { mark(id, false); });
+        });
+
+        // Pratinjau gambar mengikuti kursor — hanya untuk mouse (bukan layar sentuh).
+        var preview = document.querySelector('[data-reg-preview]');
+        var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (register && preview && fine) {
+            var img = preview.querySelector('img'), x = 0, y = 0, raf = 0;
+            var move = function () {
+                raf = 0;
+                var w = preview.offsetWidth, h = preview.offsetHeight;
+                var px = Math.min(x + 28, window.innerWidth - w - 16);
+                var py = Math.min(Math.max(y - h / 2, 16), window.innerHeight - h - 16);
+                preview.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)' + (reduceMotion ? '' : ' rotate(-1.5deg)');
+            };
+            register.querySelectorAll('a[data-preview]').forEach(function (a) {
+                a.addEventListener('mouseenter', function () {
+                    if (img.getAttribute('src') !== a.getAttribute('data-preview')) img.src = a.getAttribute('data-preview');
+                    preview.classList.add('on');
+                });
+                a.addEventListener('mouseleave', function () { preview.classList.remove('on'); });
+                a.addEventListener('mousemove', function (e) {
+                    x = e.clientX; y = e.clientY;
+                    if (!raf) raf = window.requestAnimationFrame(move);
+                });
+            });
+        }
+
+        // Filter cepat judul di halaman ini.
+        var input = document.querySelector('[data-reg-filter]');
+        var empty = document.querySelector('[data-reg-empty]');
+        if (register && input) {
+            input.addEventListener('input', function () {
+                var q = input.value.trim().toLowerCase(), shown = 0;
+                register.querySelectorAll('li').forEach(function (li) {
+                    var hit = !q || (li.getAttribute('data-title') || '').indexOf(q) !== -1;
+                    li.hidden = !hit;
+                    if (hit) shown++;
+                });
+                if (empty) empty.hidden = shown !== 0;
+            });
+        }
+    }
+
     function init() {
         drawAll(true);
         initParallax();
         initUi();
+        initBlogIndex();
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

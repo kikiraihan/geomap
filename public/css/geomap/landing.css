@@ -325,3 +325,92 @@ body.lock{overflow:hidden}
 .gm .text-accent{color:var(--orange-ink)}
 .gm .font-semibold{font-weight:600}
 .final .text-accent,.layers .text-accent{color:inherit}
+
+/* =============================================================
+   /blog — "Peta Indeks Lembar"
+   ============================================================= */
+.blog-head{padding:80px 0 64px}
+.blog-head-grid{display:grid;grid-template-columns:1fr minmax(300px,420px);gap:56px;align-items:end}
+.sheet-index{background:rgba(255,255,255,.9);border:1px solid var(--ink);padding:14px;box-shadow:8px 8px 0 var(--ink)}
+.sheet-index .t,.sheet-index .b{display:flex;justify-content:space-between;color:var(--ink-2);font-size:10px}
+.sheet-index .t{border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
+.sheet-index .b{margin-top:10px}
+.sheet-index .cells{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.sheet-index .cells a{display:grid;place-items:center;aspect-ratio:1.35;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);font-family:"IBM Plex Mono",monospace;font-size:13px;transition:background .12s,color .12s;
+  background-image:repeating-linear-gradient(45deg,transparent 0 7px,rgba(185,174,151,.25) 7px 8px)}
+.sheet-index .cells a:hover,.sheet-index .cells a.on{background:var(--orange);color:#fff}
+.sheet-index .cells li:first-child a{background-color:var(--ink);color:var(--paper)}
+.sheet-index .cells li:first-child a:hover,.sheet-index .cells li:first-child a.on{background:var(--orange)}
+
+.feat-sec{padding:72px 0;border-bottom:1px solid var(--line)}
+.feat{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center}
+.feat-sheet{position:relative;background:#fff;border:1px solid var(--ink);padding:26px 18px 18px;box-shadow:10px 10px 0 var(--ink);transition:box-shadow .2s,transform .2s}
+.feat:hover .feat-sheet{transform:translate(-2px,-2px);box-shadow:12px 12px 0 var(--orange)}
+.feat-sheet .ticks{position:absolute;left:18px;right:18px;top:7px;display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink-2)}
+.feat-sheet .clip{overflow:hidden;border:1px solid var(--ink)}
+.feat-sheet img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .5s}
+.feat:hover .feat-sheet img{transform:scale(1.03)}
+.feat-body h2{margin:16px 0 18px;font-size:clamp(32px,3.4vw,52px);line-height:1}
+.feat:hover h2{color:var(--orange-ink)}
+.feat-body p{color:var(--ink-2);font-size:18px;max-width:520px}
+.feat-meta{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--ink-2);margin:24px 0 28px;padding-top:16px;border-top:1px solid var(--ink)}
+
+.reg-sec{padding:72px 0 56px;border-bottom:0}
+.reg-top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.reg-top h2{font-weight:400}
+.reg-search{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--ink);padding:4px 0;min-width:260px}
+.reg-search span{color:var(--ink-2)}
+.reg-search input{border:0;background:transparent;font:inherit;font-size:16px;flex:1;min-height:36px;outline:none;color:var(--ink)}
+.reg-head,.register a{display:grid;grid-template-columns:92px 1fr 130px 80px;gap:24px;align-items:baseline}
+.reg-head{padding:0 0 10px;border-bottom:1.5px solid var(--ink);color:var(--ink-2);font-size:10.5px}
+.register{list-style:none}
+.register li{border-bottom:1px solid var(--line)}
+.register a{position:relative;padding:22px 0;transition:background .15s,padding .2s}
+.register a::before{content:"";position:absolute;left:-14px;top:50%;width:6px;height:6px;background:var(--orange);transform:translateY(-50%) scale(0);transition:transform .15s}
+.register li.on a,.register a:hover{background:linear-gradient(90deg,var(--paper-2),transparent 85%);padding-left:12px}
+.register li.on a::before,.register a:hover::before{transform:translateY(-50%) scale(1)}
+.register .no{color:var(--ink-2)}
+.register li.on .no,.register a:hover .no{color:var(--orange-ink)}
+.register .thumb{display:none}
+.register .h{display:block;font-stretch:78%;font-weight:800;font-size:clamp(22px,2.3vw,32px);line-height:1.05;letter-spacing:-.01em}
+.register .ex{display:block;color:var(--ink-2);font-size:15px;margin-top:8px;max-width:680px}
+.register .dt,.register .rd{color:var(--ink-2)}
+.register .rd{text-align:right}
+.register .rd i{font-style:normal;display:inline-block;transition:transform .15s}
+.register a:hover .rd i{transform:translateX(4px);color:var(--orange)}
+.reg-empty{padding:28px 0;color:var(--ink-2)}
+.reg-preview{position:fixed;left:0;top:0;z-index:35;width:300px;pointer-events:none;opacity:0;transform:translate3d(-999px,-999px,0);transition:opacity .15s;background:#fff;border:1px solid var(--ink);padding:8px;box-shadow:6px 6px 0 var(--ink)}
+.reg-preview.on{opacity:1}
+.reg-preview img{width:100%;aspect-ratio:16/10;object-fit:cover}
+
+.pager-wrap{padding-bottom:110px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-top:1.5px solid var(--ink);padding-top:22px}
+.pg-nums{list-style:none;display:flex;gap:6px;flex-wrap:wrap}
+.pg{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--ink);font-size:13px;background:#fff;transition:background .15s,color .15s}
+a.pg:hover{background:var(--ink);color:var(--paper)}
+.pg.cur{background:var(--orange);border-color:var(--orange);color:#fff}
+.pg.off{opacity:.35}
+.pg.dots{border-color:transparent;background:transparent}
+
+@media (max-width:960px){
+  .blog-head-grid,.feat{grid-template-columns:1fr;gap:36px}
+  .sheet-index{max-width:420px}
+  .reg-head{display:none}
+  .register a{grid-template-columns:88px 1fr auto;gap:6px 16px;align-items:start}
+  .register .no{grid-column:1/-1;font-size:11px}
+  .register .ttl{grid-column:2/4}
+  .register .thumb{display:block;grid-row:2/4;border:1px solid var(--ink);overflow:hidden}
+  .register .thumb img{width:88px;height:62px;object-fit:cover}
+  .register .h{font-size:20px}
+  .register .ex{display:none}
+  .register .dt,.register .rd{font-size:11px}
+  .register .dt{grid-column:2}
+  .register .rd{grid-column:3}
+  .register li.on a,.register a:hover{padding-left:0}
+  .reg-search{min-width:0;width:100%}
+  .reg-preview{display:none}
+}
+@media (max-width:560px){
+  .pager{flex-wrap:nowrap;gap:8px}
+  .pager .lbl{display:none}
+}
