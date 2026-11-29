@@ -55,6 +55,26 @@
     $dataHasOthers = (bool) collect($dataItems)->contains(fn ($i) => preg_match('/^\s*(dan\s+)?lain[\s-]*lain/i', is_array($i) ? ($i['name'] ?? '') : $i));
     $dataItems = array_values(array_filter($dataItems, fn ($i) => ! preg_match('/^\s*(dan\s+)?lain[\s-]*lain/i', is_array($i) ? ($i['name'] ?? '') : $i)));
     $aboutImage = ! empty($about['image']) ? Storage::disk('public')->url($about['image']) : asset('images/DroneRSBayangkara.jpg');
+    // Galeri kerja lapangan (admin → Tentang Kami → Galeri). Kosong = Gambar Tentang + foto bawaan.
+    $gallery = collect($about['gallery'] ?? [])
+        ->filter(fn ($g) => filled($g['image'] ?? null))
+        ->map(fn ($g) => [
+            'src' => Storage::disk('public')->url($g['image']),
+            'caption' => $g['caption'] ?? '',
+            'place' => $g['place'] ?? '',
+        ])->values();
+    if ($gallery->isEmpty()) {
+        $gallery = collect([
+            ['src' => $aboutImage, 'caption' => 'Operasi drone untuk foto udara kawasan', 'place' => 'Dokumentasi lapangan'],
+            ['src' => asset('images/landing_min2.jpg'), 'caption' => 'Survei dan pengukuran bersama tim di lapangan', 'place' => 'Dokumentasi lapangan'],
+            ['src' => asset('images/tim/all.jpg'), 'caption' => 'Tim GeoMap', 'place' => 'Makassar'],
+        ]);
+    }
+    $chapters = array_values(array_filter([
+        ['label' => $about['chapter_1_label'] ?? 'Latar', 'html' => $about['paragraph_1'] ?? ''],
+        ['label' => $about['chapter_2_label'] ?? 'Yang kami kerjakan', 'html' => $about['paragraph_2'] ?? ''],
+        ['label' => $about['expert_title'] ?? 'Tenaga Ahli dan Terampil', 'html' => $about['expert_description'] ?? ''],
+    ], fn ($c) => filled(strip_tags((string) $c['html']))));
     $featureItems = $features['items'] ?? [];
     $steps = array_values(array_filter($orderProcess['steps'] ?? [], fn ($s) => filled(is_array($s) ? ($s['description'] ?? $s['title'] ?? '') : $s)));
     $members = $team['members'] ?? [];
@@ -205,40 +225,93 @@
         </section>
     @endif
 
-    {{-- ================= TENTANG ================= --}}
+    {{-- ================= TENTANG (cerita + galeri lapangan) ================= --}}
     @if ($show('about'))
-        <section class="sec" id="tentang" aria-labelledby="h-tentang">
-            <div class="wrap field">
-                <div class="ph">
-                    <img src="{{ $aboutImage }}" alt="Dokumentasi pekerjaan lapangan GeoMap" loading="lazy">
+        <section class="sec story" id="tentang" aria-labelledby="h-tentang">
+            <div class="wrap">
+                <div class="sec-head story-head">
+                    <span class="mono">§ {{ $nextNo() }} — Tentang GeoMap</span>
+                    <h2 class="h-l" id="h-tentang">{{ $about['heading'] ?? 'Bekerja bersama kami dengan senang hati' }}</h2>
                 </div>
-                <div>
-                    <span class="mono kicker">§ {{ $nextNo() }} — Tentang GeoMap</span>
-                    <h2 class="h-l" id="h-tentang" style="margin-top:18px">{{ $about['heading'] ?? 'Bekerja bersama kami dengan senang hati' }}</h2>
-                    <div class="prose">
-                        @if (! empty($about['paragraph_1']))<div>{!! $about['paragraph_1'] !!}</div>@endif
-                        @if (! empty($about['paragraph_2']))<div style="margin-top:12px">{!! $about['paragraph_2'] !!}</div>@endif
-                    </div>
-                    @if (! empty($about['expert_title']) || ! empty($about['expert_description']))
-                        <div class="expert">
-                            <b class="t">{{ $about['expert_title'] ?? 'Tenaga Ahli dan Terampil' }}</b>
-                            <div>{!! $about['expert_description'] ?? '' !!}</div>
+
+                <div class="story-grid">
+                    {{-- Galeri foto kerja tim: carousel sederhana, klik = preview besar --}}
+                    <div class="gallery" data-gallery>
+                        <div class="g-frame">
+                            <div class="g-ticks mono" aria-hidden="true"><span>Dokumentasi lapangan</span><span><b data-g-cur>01</b> / {{ str_pad($gallery->count(), 2, '0', STR_PAD_LEFT) }}</span></div>
+                            <div class="g-track" data-g-track tabindex="0" aria-label="Galeri foto kerja tim di lapangan" aria-roledescription="carousel">
+                                @foreach ($gallery as $i => $g)
+                                    <figure class="g-slide" aria-roledescription="slide" aria-label="{{ $i + 1 }} dari {{ $gallery->count() }}">
+                                        <button type="button" class="g-open" data-g-open="{{ $i }}" aria-label="Perbesar foto: {{ $g['caption'] ?: 'foto '.($i + 1) }}">
+                                            <img src="{{ $g['src'] }}" alt="{{ $g['caption'] }}" loading="{{ $i === 0 ? 'eager' : 'lazy' }}" decoding="async">
+                                            <span class="g-zoom mono" aria-hidden="true">⤢ Perbesar</span>
+                                        </button>
+                                    </figure>
+                                @endforeach
+                            </div>
                         </div>
-                    @endif
-                    @if (! empty($featureItems))
-                        <div class="pts">
-                            @foreach ($featureItems as $feature)
-                                <div>
-                                    <i class="{{ $feature['icon'] ?? 'fas fa-check' }}" aria-hidden="true"></i>
-                                    <b>{{ $feature['title'] ?? '' }}</b>
-                                    <span>{{ $feature['description'] ?? '' }}</span>
+                        <div class="g-bar">
+                            <p class="g-cap" data-g-cap aria-live="polite">
+                                <span class="t">{{ $gallery[0]['caption'] }}</span>
+                                <span class="mono">{{ $gallery[0]['place'] }}</span>
+                            </p>
+                            @if ($gallery->count() > 1)
+                                <div class="g-nav">
+                                    <button type="button" data-g-prev aria-label="Foto sebelumnya">←</button>
+                                    <button type="button" data-g-next aria-label="Foto berikutnya">→</button>
                                 </div>
-                            @endforeach
+                            @endif
                         </div>
-                    @endif
+                        @if ($gallery->count() > 1)
+                            <div class="g-thumbs" role="tablist" aria-label="Pilih foto">
+                                @foreach ($gallery as $i => $g)
+                                    <button type="button" role="tab" data-g-go="{{ $i }}" aria-label="Foto {{ $i + 1 }}" @if($i === 0) aria-selected="true" @endif>
+                                        <img src="{{ $g['src'] }}" alt="" loading="lazy" decoding="async">
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
+                        <script type="application/json" data-g-items>{!! json_encode($gallery->values(), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+                    </div>
+
+                    {{-- Cerita: paragraf admin dipecah jadi bab bernomor --}}
+                    <ol class="chapters">
+                        @foreach ($chapters as $i => $ch)
+                            <li class="ch">
+                                <span class="pin mono">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                                <div>
+                                    <h3 class="mono">{{ $ch['label'] }}</h3>
+                                    <div class="prose">{!! $ch['html'] !!}</div>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
                 </div>
+
+                @if (! empty($featureItems))
+                    <div class="pts story-pts">
+                        @foreach ($featureItems as $feature)
+                            <div>
+                                <i class="{{ $feature['icon'] ?? 'fas fa-check' }}" aria-hidden="true"></i>
+                                <b>{{ $feature['title'] ?? '' }}</b>
+                                <span>{{ $feature['description'] ?? '' }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </section>
+
+        {{-- Preview foto (lightbox) --}}
+        <dialog class="lb" data-lightbox aria-label="Preview foto">
+            <button type="button" class="lb-x" data-lb-close aria-label="Tutup">×</button>
+            <figure>
+                <img data-lb-img alt="">
+                <figcaption><span data-lb-cap></span><span class="mono" data-lb-count></span></figcaption>
+            </figure>
+            <button type="button" class="lb-prev" data-lb-prev aria-label="Foto sebelumnya">←</button>
+            <button type="button" class="lb-next" data-lb-next aria-label="Foto berikutnya">→</button>
+        </dialog>
     @endif
 
     {{-- ================= PRODUK (dinamis, admin → Produk) ================= --}}

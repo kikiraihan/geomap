@@ -263,6 +263,40 @@ class ManageLandingPage extends Page
                             Textarea::make('about.expert_description')
                                 ->label('Deskripsi Expert Card (HTML allowed)')
                                 ->rows(3),
+                            Grid::make(2)->schema([
+                                TextInput::make('about.chapter_1_label')
+                                    ->label('Label cerita bagian 1 (Paragraf 1)')
+                                    ->placeholder('Latar'),
+                                TextInput::make('about.chapter_2_label')
+                                    ->label('Label cerita bagian 2 (Paragraf 2)')
+                                    ->placeholder('Yang kami kerjakan'),
+                            ]),
+                            Repeater::make('about.gallery')
+                                ->label('Galeri foto kerja tim di lapangan')
+                                ->helperText('Tampil sebagai carousel di section Tentang; klik foto untuk melihat ukuran besar. Kosong = pakai Gambar di atas + foto bawaan.')
+                                ->schema([
+                                    FileUpload::make('image')
+                                        ->label('Foto')
+                                        ->image()
+                                        ->required()
+                                        ->disk('public')
+                                        ->directory('landing/gallery')
+                                        ->imageResizeMode('contain')
+                                        ->imageResizeTargetWidth('1600')
+                                        ->imageResizeTargetHeight('1600')
+                                        ->imageResizeUpscale(false),
+                                    TextInput::make('caption')
+                                        ->label('Keterangan')
+                                        ->placeholder('Pengukuran titik kontrol sebelum terbang drone'),
+                                    TextInput::make('place')
+                                        ->label('Lokasi / waktu (opsional)')
+                                        ->placeholder('Makassar · 2024'),
+                                ])
+                                ->columns(1)
+                                ->reorderable()
+                                ->collapsible()
+                                ->defaultItems(0)
+                                ->itemLabel(fn (array $state): ?string => $state['caption'] ?? 'Foto'),
                         ]),
 
                     Tab::make('Jenis Peta')

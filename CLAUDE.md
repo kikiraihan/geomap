@@ -48,6 +48,10 @@
   landing "Produk" section and `GET /produk` (`guest.products`). `is_active` hides one product;
   the section/menu hide when none are active. `Product::forSite()` tolerates the table not
   existing yet (deploy pulls code before `migrate`).
+- **About section** = numbered story (paragraph_1, paragraph_2, expert card as chapters 01–03)
+  + field-photo gallery (`landing_about.gallery[]`: image/caption/place, admin → Tentang Kami).
+  Carousel = CSS scroll-snap + `initGallery()` in `landing.js`; click opens a native
+  `<dialog>` lightbox. Empty gallery falls back to `about.image` + bundled photos.
 - WhatsApp number/message: `App\Support\SiteContact` (admin → Landing Page → Kontak, fallback
   `config/site.php`).
 
