@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Blog;
+use App\Models\Product;
 use App\Models\SiteSetting;
 use Illuminate\Support\Str;
 
@@ -18,11 +19,35 @@ class GuestController extends Controller
             ->take(3)
             ->get();
 
-        $settings = SiteSetting::whereIn('group', ['landing', 'seo', 'footer'])
+        $settings = $this->publicSettings();
+
+        // Produk dinamis (admin → Produk). Dipakai section "Produk" dan link menu.
+        $products = Product::forSite();
+
+        return view('guest.home', compact('latestBlogs', 'settings', 'products'));
+    }
+
+    /**
+     * Halaman daftar produk / aplikasi GeoMap.
+     */
+    public function products()
+    {
+        $settings = $this->publicSettings();
+        $products = Product::forSite();
+
+        return view('guest.products', compact('settings', 'products'));
+    }
+
+    /**
+     * Semua pengaturan yang dipakai halaman publik bertema baru.
+     *
+     * @return array<string, mixed>
+     */
+    protected function publicSettings(): array
+    {
+        return SiteSetting::whereIn('group', ['landing', 'seo', 'footer', 'contact'])
             ->pluck('value', 'key')
             ->toArray();
-
-        return view('guest.home', compact('latestBlogs', 'settings'));
     }
 
     /**

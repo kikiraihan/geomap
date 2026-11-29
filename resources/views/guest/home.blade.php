@@ -1,388 +1,384 @@
-<x-guest-layout>
+{{--
+    Landing page GeoMap — tema "lembar peta" (revamp 2026-11).
+    Tampilan lama disimpan di guest/home-legacy.blade.php sebagai referensi.
+    Semua teks diatur dari admin → Landing Page; setiap section (kecuali hero)
+    bisa disembunyikan lewat tab "Tampilan Section".
+--}}
+@php
+    $hero = $settings['landing_hero'] ?? [];
+    $features = $settings['landing_features'] ?? [];
+    $about = $settings['landing_about'] ?? [];
+    $mapTypes = $settings['landing_map_types'] ?? [];
+    $dataProcessing = $settings['landing_data_processing'] ?? [];
+    $blogSection = $settings['landing_blog'] ?? [];
+    $team = $settings['landing_team'] ?? [];
+    $orderProcess = $settings['landing_order_process'] ?? [];
+    $seo = $settings['seo_home'] ?? [];
+    $sections = $settings['landing_sections'] ?? [];
+    $toolsStrip = $settings['landing_tools_strip'] ?? [];
+    $productSection = $settings['landing_products'] ?? [];
+    $faq = $settings['landing_faq'] ?? [];
+    $finalCta = $settings['landing_final_cta'] ?? [];
 
-    <x-slot name="header">
-        @include('layouts.guest-nav',['warna'=>''])
-    </x-slot>
+    $show = fn (string $key) => (bool) ($sections['show_'.$key] ?? true);
+    $text = fn ($item, string $field = 'name') => is_array($item) ? ($item[$field] ?? '') : (string) $item;
+    $waUrl = \App\Support\SiteContact::whatsappUrl();
+    $sectionNo = 0;
+    $nextNo = function () use (&$sectionNo) { return str_pad((string) ++$sectionNo, 2, '0', STR_PAD_LEFT); };
 
-    <x-slot name="footer">
-        @include('layouts.guest-landing-footer', ['footerData' => $settings['footer'] ?? []])
-    </x-slot>
+    // ---- Hero ----
+    $heroBg = ! empty($hero['background_image']) ? Storage::disk('public')->url($hero['background_image']) : asset('images/landing.jpg');
+    $heroOpacity = max(5, min(60, (int) ($hero['background_opacity'] ?? 22))) / 100;
+    $heroParallax = (bool) ($hero['parallax'] ?? true);
+    // Field yang sengaja dikosongkan admin = disembunyikan; belum pernah disimpan = pakai default.
+    $heroTagline = array_key_exists('tagline', $hero) ? $hero['tagline'] : 'untuk skripsi, proyek & izin usaha.';
+    $heroSecondary = array_key_exists('secondary_cta_text', $hero) ? $hero['secondary_cta_text'] : 'Lihat jenis peta';
+    $mapItems = array_values(array_filter($mapTypes['items'] ?? [], fn ($i) => filled(is_array($i) ? ($i['name'] ?? '') : $i)));
+    // "Dan lain-lain" bukan jenis peta — tampil di catatan bawah legenda, tidak dihitung.
+    $mapHasOthers = false;
+    $mapItems = array_values(array_filter($mapItems, function ($i) use (&$mapHasOthers) {
+        $isOthers = (bool) preg_match('/^\s*(dan\s+)?lain[\s-]*lain/i', is_array($i) ? ($i['name'] ?? '') : $i);
+        $mapHasOthers = $mapHasOthers || $isOthers;
 
-    @php
-        $hero = $settings['landing_hero'] ?? [];
-        $features = $settings['landing_features'] ?? [];
-        $about = $settings['landing_about'] ?? [];
-        $mapTypes = $settings['landing_map_types'] ?? [];
-        $dataProcessing = $settings['landing_data_processing'] ?? [];
-        $blogSection = $settings['landing_blog'] ?? [];
-        $team = $settings['landing_team'] ?? [];
-        $orderProcess = $settings['landing_order_process'] ?? [];
-        $seo = $settings['seo_home'] ?? [];
-    @endphp
+        return ! $isOthers;
+    }));
+    $heroFacts = $hero['facts'] ?? [
+        ['value' => (count($mapItems) ?: 18).'+', 'label' => 'jenis peta'],
+        ['value' => '∞', 'label' => 'revisi sampai sesuai'],
+        ['value' => 'SHP', 'label' => 'siap untuk OSS'],
+    ];
 
+    // ---- Lainnya ----
+    $stripItems = $toolsStrip['items'] ?? ['ArcGIS', 'QGIS', 'Drone Fotogrametri', 'Citra Satelit', 'SHP · KML · GeoJSON'];
+    $mapImage = ! empty($mapTypes['image']) ? Storage::disk('public')->url($mapTypes['image']) : asset('images/map.webp');
+    $dataItems = array_values(array_filter($dataProcessing['items'] ?? [], fn ($i) => filled(is_array($i) ? ($i['name'] ?? '') : $i)));
+    $dataHasOthers = (bool) collect($dataItems)->contains(fn ($i) => preg_match('/^\s*(dan\s+)?lain[\s-]*lain/i', is_array($i) ? ($i['name'] ?? '') : $i));
+    $dataItems = array_values(array_filter($dataItems, fn ($i) => ! preg_match('/^\s*(dan\s+)?lain[\s-]*lain/i', is_array($i) ? ($i['name'] ?? '') : $i)));
+    $aboutImage = ! empty($about['image']) ? Storage::disk('public')->url($about['image']) : asset('images/DroneRSBayangkara.jpg');
+    $featureItems = $features['items'] ?? [];
+    $steps = array_values(array_filter($orderProcess['steps'] ?? [], fn ($s) => filled(is_array($s) ? ($s['description'] ?? $s['title'] ?? '') : $s)));
+    $members = $team['members'] ?? [];
+    $defaultTeamImages = [
+        0 => asset('images/tim/fikri1.jpg'),
+        1 => asset('images/tim/alga1.jpg'),
+        2 => asset('images/tim/rifky1.jpg'),
+    ];
+    $faqItems = $faq['items'] ?? [
+        ['question' => 'Berapa lama pengerjaan satu peta?', 'answer' => 'Tergantung jenis peta dan ketersediaan data. Estimasi waktu diberikan saat konsultasi, sebelum pengerjaan dimulai.'],
+        ['question' => 'Apakah bisa untuk peta skripsi / tesis?', 'answer' => 'Bisa — mulai dari peta lokasi penelitian, titik sampel, sampai peta hasil analisis.'],
+        ['question' => 'Format file apa yang saya terima?', 'answer' => 'JPEG/PDF siap cetak, SHP, atau format lain sesuai kebutuhan.'],
+        ['question' => 'Bagaimana kalau peta belum sesuai?', 'answer' => 'Ajukan revisi sampai peta sesuai dengan yang Anda butuhkan.'],
+    ];
+@endphp
+
+<x-geomap-layout :settings="$settings" :products="$products" active="home">
     <x-slot name="metatitle">{{ $seo['title'] ?? 'Jasa Pembuatan Peta ArcGIS (Profesional, Cepat dan Terjangkau)' }}</x-slot>
     <x-slot name="metadeskripsi">{{ $seo['description'] ?? 'Kami melayani Jasa Pembuatan Peta untuk berbagai macam kebutuhan peta anda seperti Project, Penelitian, Skripsi dll. Hubungi WhatsApp : 0852-9897-2355' }}</x-slot>
     <x-slot name="metakeywords">{{ is_array($seo['keywords'] ?? null) ? implode(', ', $seo['keywords']) : ($seo['keywords'] ?? 'Jasa pembuatan peta, jasa pembuatan peta arcgis, jasa pemetaan') }}</x-slot>
-
-    <x-slot name="stylehalaman">
+    <x-slot name="head">
+        <link rel="preload" as="image" href="{{ $heroBg }}">
     </x-slot>
 
-    <x-slot name="scripthalaman">
-    </x-slot>
-
-    {{-- Hero Section --}}
-    @php
-        $heroBg = !empty($hero['background_image']) ? Storage::disk('public')->url($hero['background_image']) : asset('/images/landing.jpg');
-    @endphp
-    <div class="relative pt-16 pb-32 flex content-center items-center justify-center overflow-hidden" style="min-height: 75vh;">
-        <div class="absolute top-0 w-full h-full bg-center bg-cover"
-            style='background-image: url("{{ $heroBg }}"); transform: scale(1.05); animation: zoomIn 20s ease-out forwards; @keyframes zoomIn { to { transform: scale(1) } }'>
-            <span id="blackOverlay" class="w-full h-full absolute opacity-90 bg-primary-dark"></span>
-            <div class="map-grid-overlay"></div>
+    {{-- ================= HERO (satu lembar peta) ================= --}}
+    <header class="hero" @if($heroParallax) data-parallax-hero @endif>
+        <div class="hero-bg" style="--bg:url('{{ $heroBg }}');--op:{{ $heroOpacity }}" role="img" aria-label="Tim GeoMap melakukan survei lapangan"></div>
+        <svg class="contour" data-contour data-seed="7" data-stroke="#B9AE97" aria-hidden="true"></svg>
+        <div class="hero-frame" aria-hidden="true">
+            <div class="tx"><span>119°24'</span><span>119°26'</span><span>119°28'</span><span>119°30'</span></div>
+            <div class="ty"><span>5°08'</span><span>5°10'</span><span>5°12'</span></div>
         </div>
-        <div class="container relative mx-auto" data-aos="zoom-out" data-aos-duration="1500">
-            <div class="items-center flex flex-wrap">
-                <div class="w-full lg:w-8/12 px-4 ml-auto mr-auto text-center">
+        <div class="wrap">
+            <div>
+                <div class="eyebrow mono">
+                    <span><i class="tick"></i>{{ $hero['eyebrow'] ?? 'Jasa Pemetaan & GIS' }}</span>
+                    <span>ArcGIS · QGIS · Drone</span>
+                </div>
+                {{-- h1 tetap heading hero dari admin ("Jasa Pembuatan Peta") demi SEO --}}
+                <h1 class="h-xl">{{ $hero['heading'] ?? 'Jasa Pembuatan Peta' }}@if(filled($heroTagline)) <span class="o">{{ $heroTagline }}</span>@endif</h1>
+                <p class="lead">{!! $hero['subheading'] ?? 'Selamat datang di <b>GeoMap</b>, mulai buat peta Anda sekarang juga.' !!}</p>
+                <div class="acts">
+                    <a class="btn btn-or" href="{{ $waUrl }}" target="_blank" rel="noopener">{{ $hero['cta_text'] ?? 'Hubungi Kami' }} →</a>
+                    @if (filled($heroSecondary) && $show('map_types'))
+                        <a class="btn btn-line" href="#layanan">{{ $heroSecondary }}</a>
+                    @endif
+                </div>
+                @if (! empty($heroFacts))
+                    <div class="facts">
+                        @foreach ($heroFacts as $fact)
+                            <div><b>{{ $fact['value'] ?? '' }}</b><span>{{ $fact['label'] ?? '' }}</span></div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+            <aside class="hero-meta" aria-hidden="true">
+                <div class="box north">
+                    <svg width="20" height="38" viewBox="0 0 20 38"><path d="M10 2 L18 30 L10 24 L2 30Z" fill="#17191B"/><text x="10" y="37" text-anchor="middle" font-size="8" font-family="IBM Plex Mono">U</text></svg>
+                    <span class="mono" style="font-size:10px">Lembar 01<br>GeoMap.web.id</span>
+                </div>
+                <div class="box legend">
+                    <div class="t"><span>Legenda</span></div>
+                    <div class="r"><i class="sw" style="background:#E5601A"></i>Lokasi survei</div>
+                    <div class="r"><i class="sw" style="background:#3E5A3C"></i>Tutupan vegetasi</div>
+                    <div class="r"><i class="sw" style="background:#2F6B85"></i>Sungai / DAS</div>
+                    <div class="r"><i class="sw" style="background:transparent;border-style:dashed"></i>Batas wilayah</div>
+                </div>
+                <div class="box scale">
+                    <span class="mono" style="font-size:9px">Skala 1 : 25.000</span>
+                    <div class="bar"><i></i><i></i><i></i><i></i></div>
+                    <div class="nums"><span>0</span><span>500</span><span>1000 m</span></div>
+                </div>
+            </aside>
+        </div>
+    </header>
+
+    {{-- ================= STRIP PERANGKAT KERJA ================= --}}
+    @if ($show('tools_strip') && ! empty($stripItems))
+        <div class="strip">
+            <div class="wrap">
+                <span class="mono">{{ $toolsStrip['label'] ?? 'Perangkat kerja kami' }}</span>
+                <ul>
+                    @foreach ($stripItems as $i => $item)
+                        <li><span>{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>{{ $text($item) }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
+    {{-- ================= JENIS PETA (legenda) ================= --}}
+    @if ($show('map_types') && ! empty($mapItems))
+        <section class="sec" id="layanan" aria-labelledby="h-layanan">
+            <div class="wrap">
+                <div class="sec-head">
+                    <span class="mono">§ {{ $nextNo() }} — Legenda Layanan</span>
+                    <h2 class="h-l" id="h-layanan">{{ $mapTypes['heading'] ?? 'Jenis Peta' }}</h2>
+                    <p>{{ $mapTypes['intro_text'] ?? 'Kami melayani pembuatan berbagai Jenis Peta :' }}</p>
+                </div>
+                <div class="types">
+                    <div class="types-map"><div class="clip"><img src="{{ $mapImage }}" alt="Contoh peta tematik" loading="lazy"></div></div>
                     <div>
-                        <h1 class="text-white font-bold text-5xl tracking-tight">
-                            {{ $hero['heading'] ?? 'Jasa Pembuatan Peta' }}
-                        </h1>
-                        <p class="mt-4 text-lg text-gray-300 font-light">
-                            {!! $hero['subheading'] ?? 'Selamat datang di <span class="text-accent font-semibold">GeoMap</span>, <br> Mulai buat Peta Anda Sekarang Juga' !!}
-                        </p>
-                        <div class="flex items-center justify-center mt-12">
-                            <a href="https://api.whatsapp.com/send?phone={{ config('site.whatsapp_number') }}&text={{ urlencode(config('site.whatsapp_message')) }}"
-                                class="text-lg bg-accent text-white hover-bg-accent font-bold uppercase px-8 py-3 rounded-md shadow-lg hover-glow-accent outline-none focus:outline-none lg:mr-1 lg:mb-0 ml-3 mb-3 border border-accent"
-                                >
-                                {{ $hero['cta_text'] ?? 'Hubungi Kami' }}
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="top-auto bottom-0 left-0 right-0 w-full absolute pointer-events-none overflow-hidden"
-            style="height: 70px; transform: translateZ(0px);">
-            <svg class="absolute bottom-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg"
-                preserveAspectRatio="none" version="1.1" viewBox="0 0 2560 100" x="0" y="0">
-                <polygon style="fill: var(--bg-main);" points="2560 0 2560 100 0 100"></polygon>
-            </svg>
-        </div>
-    </div>
-
-    {{-- Features + About Section --}}
-    <section class="pb-20 -mt-24" style="background-color: var(--bg-main);">
-        <div class="container mx-auto px-4">
-            <div class="flex flex-wrap">
-                @foreach (($features['items'] ?? []) as $key => $feature)
-                <div class="{{ $key === 0 ? 'lg:pt-12 pt-6' : ($key === 2 ? 'pt-6' : '') }} w-full md:w-4/12 px-4 text-center" data-aos="fade-up" data-aos-delay="{{ ($key + 1) * 100 }}">
-                    <div class="glass-card hover-glow-accent relative flex flex-col min-w-0 break-words w-full mb-8 rounded-lg outline-none">
-                        <div class="px-4 py-5 flex-auto">
-                            <div class="text-accent p-3 text-center inline-flex items-center justify-center w-12 h-12 mb-5 shadow-lg rounded-full bg-secondary-brown border border-accent border-opacity-30">
-                                <i class="{{ $feature['icon'] ?? 'fas fa-check' }}"></i>
-                            </div>
-                            <h6 class="text-xl font-bold text-primary-dark">{{ $feature['title'] ?? '' }}</h6>
-                            <p class="mt-2 mb-4 text-body font-light">
-                                {{ $feature['description'] ?? '' }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-
-            {{-- About Section --}}
-            @php
-                $aboutImage = !empty($about['image']) ? Storage::disk('public')->url($about['image']) : asset('images/DroneRSBayangkara.jpg');
-            @endphp
-            <div class="flex flex-wrap items-center mt-32">
-                <div class="w-full md:w-5/12 px-4 mr-auto ml-auto" data-aos="fade-right">
-                    <div
-                        class="text-accent p-3 text-center inline-flex items-center justify-center w-16 h-16 mb-6 shadow-lg rounded-full bg-secondary-brown border border-accent border-opacity-30">
-                        <i class="{{ $about['icon'] ?? 'fas fa-user-friends' }} text-xl"></i>
-                    </div>
-                    <h3 class="text-3xl mb-2 font-bold leading-normal text-primary-dark">
-                        {{ $about['heading'] ?? 'Bekerja bersama kami dengan senang hati' }}
-                    </h3>
-                    <p class="text-lg font-light leading-relaxed mt-4 mb-4 text-body">
-                        {!! $about['paragraph_1'] ?? '' !!}
-                    </p>
-                    <p class="text-lg font-light leading-relaxed mt-0 mb-4 text-body">
-                        {!! $about['paragraph_2'] ?? '' !!}
-                    </p>
-                </div>
-                <div class="w-full md:w-4/12 px-4 mr-auto ml-auto" data-aos="fade-left">
-                    <div
-                        class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow-xl rounded-lg bg-primary-dark">
-                        <img alt="..."
-                            src="{{ $aboutImage }}"
-                            class="w-full align-middle rounded-t-lg" />
-                        <blockquote class="relative p-8 mb-4">
-                            <svg preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 583 95"
-                                class="absolute left-0 w-full block" style="height: 95px; top: -94px;">
-                                <polygon points="-30,95 583,95 583,65" style="fill: var(--primary-dark);"></polygon>
-                            </svg>
-                            <h4 class="text-xl font-bold text-accent">
-                                {{ $about['expert_title'] ?? 'Tenaga Ahli dan Terampil' }}
-                            </h4>
-                            <p class="text-md font-light mt-2 text-white">
-                                {!! $about['expert_description'] ?? '' !!}
-                            </p>
-                        </blockquote>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- Map Types Section --}}
-    @php
-        $mapImage = !empty($mapTypes['image']) ? Storage::disk('public')->url($mapTypes['image']) : asset('images/map.webp');
-    @endphp
-    <section class="relative py-20 bg-alt">
-        <div class="bottom-auto top-0 left-0 right-0 w-full absolute pointer-events-none overflow-hidden -mt-20"
-            style="height: 80px; transform: translateZ(0px);">
-            <svg class="absolute bottom-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg"
-                preserveAspectRatio="none" version="1.1" viewBox="0 0 2560 100" x="0" y="0">
-                <polygon style="fill: var(--bg-alt);" points="2560 0 2560 100 0 100"></polygon>
-            </svg>
-        </div>
-        <div class="container mx-auto px-4">
-            <div class="lg:items-center flex flex-wrap">
-                <div class="w-full lg:w-5/12 px-4 mb-12 lg:mb-0" data-aos="fade-right">
-                    <img alt="Map" class="w-full h-auto rounded-lg shadow-lg object-cover"
-                        src="{{ $mapImage }}" />
-                </div>
-                <div class="w-full lg:w-7/12 px-4" data-aos="fade-left">
-                    <div class="lg:pl-8">
-                        <div
-                            class="p-3 text-center inline-flex items-center justify-center w-16 h-16 mb-6 shadow-lg rounded-full text-accent bg-secondary-brown border border-accent border-opacity-30">
-                            <i class="{{ $mapTypes['icon'] ?? 'fas fa-map-marked-alt' }} text-xl"></i>
-                        </div>
-                        <h3 class="text-3xl font-bold text-primary-dark">{{ $mapTypes['heading'] ?? 'Jenis Peta' }}</h3>
-                        <p class="mt-4 text-lg leading-relaxed text-body font-light">
-                            {{ $mapTypes['intro_text'] ?? 'Kami melayani pembuatan berbagai Jenis Peta :' }}
-                        </p>
-                        <ul class="list-none mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
-                            @foreach (($mapTypes['items'] ?? []) as $key => $item)
-                            <li class="h-full" data-aos="zoom-in" data-aos-delay="{{ min($key * 50, 500) }}">
-                                <div class="flex items-center glass-card py-3 px-4 rounded-md hover-glow-accent h-full w-full">
-                                    <div class="flex-shrink-0">
-                                        <span class="flex items-center justify-center w-7 h-7 text-xs font-semibold uppercase rounded-full text-accent bg-secondary-brown mr-3">
-                                            <i class="fas fa-check"></i>
-                                        </span>
-                                    </div>
-                                    <div class="flex-grow">
-                                        <h4 class="text-body text-sm font-medium leading-snug">
-                                            {{ is_array($item) ? ($item['name'] ?? '') : $item }}
-                                        </h4>
-                                    </div>
+                        <div class="legend-grid">
+                            @foreach ($mapItems as $i => $item)
+                                <div class="lg">
+                                    <span class="n">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                                    @include('guest.partials.map-symbol', ['i' => $i])
+                                    <span class="nm">{{ $text($item) }}</span>
                                 </div>
-                            </li>
                             @endforeach
-                        </ul>
+                        </div>
+                        <div class="legend-foot mono">
+                            <span>Total {{ count($mapItems) }} jenis peta{{ $mapHasOthers ? ' · & lain-lain sesuai pesanan' : '' }}</span>
+                            <a href="{{ \App\Support\SiteContact::whatsappUrl('Halo, saya ingin bertanya tentang jenis peta lain') }}" target="_blank" rel="noopener">Tanya jenis peta lain →</a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
-    {{-- Data Processing Section --}}
-    <section class="mt-40 pb-40 relative">
-        <br>
-        <div class="justify-center text-center flex flex-wrap mt-24">
-            <div class="w-full md:w-6/12 px-12 md:px-4" data-aos="fade-up">
-                <h2 class="font-bold text-4xl text-primary-dark">{{ $dataProcessing['heading'] ?? 'Pengolahan Data Spasial' }}</h2>
-                <p class="text-lg leading-relaxed mt-4 mb-4 text-body font-light">
-                    {{ $dataProcessing['intro_text'] ?? 'Kami juga melayani berbagai Pengolahan data spasial diantaranya:' }}
-                </p>
-                <ul class="list-none mt-8 grid grid-cols-1 md:grid-cols-2 text-left gap-4 lg:gap-5">
-                    @foreach (($dataProcessing['items'] ?? []) as $key => $item)
-                    <li class="h-full" data-aos="fade-up" data-aos-delay="{{ $key * 50 }}">
-                        <div class="flex items-center glass-card px-4 py-4 rounded-md hover-glow-accent h-full w-full">
-                            <div class="flex-shrink-0">
-                                <span class="flex items-center justify-center w-9 h-9 text-xs font-semibold uppercase rounded-full text-accent bg-secondary-brown mr-4">
-                                    <i class="fas fa-layer-group"></i>
-                                </span>
-                            </div>
-                            <div class="flex-grow">
-                                <h4 class="text-body font-medium leading-snug">
-                                    {{ is_array($item) ? ($item['name'] ?? '') : $item }}
-                                </h4>
-                            </div>
+    {{-- ================= PENGOLAHAN DATA (layer) ================= --}}
+    @if ($show('data_processing') && ! empty($dataItems))
+        <section class="sec layers" id="olah-data" aria-labelledby="h-olah">
+            <div class="wrap">
+                <div class="sec-head">
+                    <span class="mono">§ {{ $nextNo() }} — Analisis Spasial</span>
+                    <h2 class="h-l" id="h-olah">{{ $dataProcessing['heading'] ?? 'Pengolahan Data Spasial' }}</h2>
+                    <p>{{ $dataProcessing['intro_text'] ?? 'Kami juga melayani berbagai Pengolahan data spasial diantaranya:' }}</p>
+                </div>
+                <div class="layer-wrap">
+                    <div class="stack" aria-hidden="true">
+                        <div class="pl" style="top:6%;background:rgba(47,107,133,.55)"></div><span class="lbl mono" style="top:calc(6% + 34px)">Hidrologi</span>
+                        <div class="pl" style="top:24%;background:rgba(62,90,60,.65)"></div><span class="lbl mono" style="top:calc(24% + 34px)">Tutupan lahan</span>
+                        <div class="pl" style="top:42%;background:rgba(229,96,26,.8)"></div><span class="lbl mono" style="top:calc(42% + 34px)">Rawan bencana</span>
+                        <div class="pl" style="top:60%;background:repeating-linear-gradient(45deg,#F2EEE4 0 1px,transparent 1px 12px)"></div><span class="lbl mono" style="top:calc(60% + 34px)">Batas wilayah</span>
+                    </div>
+                    <ol class="op">
+                        @foreach ($dataItems as $i => $item)
+                            <li><span class="mono">{{ chr(65 + ($i % 26)) }}</span>{{ $text($item) }}</li>
+                        @endforeach
+                        @if ($dataHasOthers)
+                            <li><span class="mono">+</span><span style="color:#a7a49b">Dan lain-lain, sesuai kebutuhan</span></li>
+                        @endif
+                    </ol>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ================= TENTANG ================= --}}
+    @if ($show('about'))
+        <section class="sec" id="tentang" aria-labelledby="h-tentang">
+            <div class="wrap field">
+                <div class="ph">
+                    <img src="{{ $aboutImage }}" alt="Dokumentasi pekerjaan lapangan GeoMap" loading="lazy">
+                </div>
+                <div>
+                    <span class="mono kicker">§ {{ $nextNo() }} — Tentang GeoMap</span>
+                    <h2 class="h-l" id="h-tentang" style="margin-top:18px">{{ $about['heading'] ?? 'Bekerja bersama kami dengan senang hati' }}</h2>
+                    <div class="prose">
+                        @if (! empty($about['paragraph_1']))<div>{!! $about['paragraph_1'] !!}</div>@endif
+                        @if (! empty($about['paragraph_2']))<div style="margin-top:12px">{!! $about['paragraph_2'] !!}</div>@endif
+                    </div>
+                    @if (! empty($about['expert_title']) || ! empty($about['expert_description']))
+                        <div class="expert">
+                            <b class="t">{{ $about['expert_title'] ?? 'Tenaga Ahli dan Terampil' }}</b>
+                            <div>{!! $about['expert_description'] ?? '' !!}</div>
                         </div>
-                    </li>
+                    @endif
+                    @if (! empty($featureItems))
+                        <div class="pts">
+                            @foreach ($featureItems as $feature)
+                                <div>
+                                    <i class="{{ $feature['icon'] ?? 'fas fa-check' }}" aria-hidden="true"></i>
+                                    <b>{{ $feature['title'] ?? '' }}</b>
+                                    <span>{{ $feature['description'] ?? '' }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ================= PRODUK (dinamis, admin → Produk) ================= --}}
+    @if ($show('products') && $products->isNotEmpty())
+        <section class="sec" id="produk" aria-labelledby="h-produk">
+            <div class="wrap">
+                <div class="sec-head">
+                    <span class="mono">§ {{ $nextNo() }} — Produk Digital</span>
+                    <h2 class="h-l" id="h-produk">{{ $productSection['heading'] ?? 'Aplikasi dari GeoMap' }}</h2>
+                    <a class="btn btn-line" href="{{ route('guest.products') }}">{{ $productSection['cta_text'] ?? 'Semua produk' }} →</a>
+                </div>
+                @if (! empty($productSection['description']))
+                    <p style="max-width:620px;color:var(--ink-2);margin:-36px 0 40px">{{ $productSection['description'] }}</p>
+                @endif
+                <div class="prod-grid">
+                    @foreach ($products->take(6) as $product)
+                        @include('guest.partials.product-card', ['product' => $product])
                     @endforeach
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    {{-- Blog Section --}}
-    <section class="py-20" style="background-color: var(--bg-main);">
-        <div class="container mx-auto px-4">
-            <div class="flex flex-wrap justify-center text-center mb-12" data-aos="fade-down">
-                <div class="w-full lg:w-6/12 px-4">
-                    <h2 class="text-4xl font-bold text-primary-dark">{{ $blogSection['heading'] ?? 'Artikel Terbaru' }}</h2>
-                    <p class="text-lg leading-relaxed mt-4 text-body font-light">
-                        {{ $blogSection['description'] ?? 'Baca artikel, portofolio, dan proses pekerjaan kami.' }}
-                    </p>
                 </div>
             </div>
+        </section>
+    @endif
 
-            @if($latestBlogs->isNotEmpty())
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach ($latestBlogs as $key => $post)
-                <a href="{{ route('guest.blog.show', ['id' => $post->id]) }}"
-                   data-aos="fade-up" data-aos-delay="{{ $key * 100 }}"
-                   class="cursor-pointer flex group">
-                    <div class="glass-card flex flex-col justify-between w-full rounded-lg overflow-hidden transition-all duration-300 border border-secondary-brown border-opacity-10 shadow-lg hover-glow-accent">
-                        <img alt="{{ $post->title }}" src="{{ $post->gambar_url }}" class="w-full h-48 object-cover object-center">
-                        <div class="p-5 flex-grow flex flex-col justify-between">
-                            <h3 class="text-primary-dark font-bold text-lg mb-3 leading-snug">
-                                {{ $post->title }}
-                            </h3>
-                            <div class="flex justify-between items-center mt-auto pt-3 border-t border-secondary-brown border-opacity-10">
-                                <span class="text-sm font-light text-body opacity-70">
-                                    <i class="far fa-calendar-alt mr-1 text-accent"></i>
-                                    {{ $post->updated_at->locale('id')->diffForHumans() }}
-                                </span>
-                                <span class="text-accent text-sm font-semibold group-hover:underline">
-                                    Baca →
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-                @endforeach
-            </div>
-            @endif
-
-            <div class="text-center mt-12" data-aos="zoom-in">
-                <a href="{{ route('guest.blog') }}"
-                   class="bg-secondary-brown text-accent hover-bg-accent hover:text-white font-bold uppercase px-8 py-3 rounded-md shadow-lg hover-glow-accent outline-none border border-secondary-brown transition-all duration-300">
-                    Lihat Semua Artikel
-                </a>
-            </div>
-        </div>
-    </section>
-
-    {{-- Team Section --}}
-    <section class="pt-20 pb-48 bg-alt">
-        <div class="container mx-auto px-4">
-            <div class="flex flex-wrap justify-center text-center mb-24" data-aos="fade-down">
-                <div class="w-full lg:w-6/12 px-4">
-                    <h2 class="text-4xl font-bold text-primary-dark">{{ $team['heading'] ?? 'Tim kami' }}</h2>
-                    <p class="text-lg leading-relaxed m-4 text-body font-light">
-                        {{ $team['description'] ?? 'Tim GeoMap.web.id terdiri dari tenaga ahli pada bidangnya:' }}
-                    </p>
+    {{-- ================= PROSES PEMESANAN ================= --}}
+    @if ($show('order_process') && ! empty($steps))
+        <section class="sec" id="pemesanan" aria-labelledby="h-pesan">
+            <div class="wrap">
+                <div class="sec-head">
+                    <span class="mono">§ {{ $nextNo() }} — Rute Pemesanan</span>
+                    <h2 class="h-l" id="h-pesan">{{ $orderProcess['heading'] ?? 'Proses Pemesanan' }}</h2>
+                    <p>{{ count($steps) }} titik dari chat pertama sampai file peta di tangan Anda.</p>
                 </div>
-            </div>
-            <div class="flex flex-wrap">
-                @php
-                    $defaultTeamImages = [
-                        0 => asset('images/tim/fikri1.jpg'),
-                        1 => asset('images/tim/alga1.jpg'),
-                        2 => asset('images/tim/rifky1.jpg'),
-                    ];
-                @endphp
-                @foreach (($team['members'] ?? []) as $key => $member)
-                @php
-                    $memberImage = !empty($member['image']) ? Storage::disk('public')->url($member['image']) : ($defaultTeamImages[$key] ?? asset('images/tim/default.jpg'));
-                @endphp
-                <div class="w-full md:w-6/12 lg:w-4/12 lg:mb-0 mb-12 px-4" data-aos="zoom-in" data-aos-delay="{{ $key * 150 }}">
-                    <div class="px-6">
-                        <img alt="{{ $member['name'] ?? '' }}" src="{{ $memberImage }}"
-                            class="shadow-lg rounded-full max-w-full mx-auto border-4 border-accent glow-accent hover-glow-accent" style="max-width: 120px; transition: all 0.3s;" />
-                        <div class="pt-6 text-center">
-                            <h5 class="text-xl font-bold text-primary-dark">{{ $member['name'] ?? '' }}</h5>
-                            <p class="mt-1 text-sm text-accent uppercase font-bold">
-                                {{ $member['role'] ?? '' }}
-                            </p>
-                            <div class="mt-6">
-                                <button
-                                    class="bg-secondary-brown text-accent hover-bg-accent hover:text-white w-8 h-8 rounded-full outline-none focus:outline-none mr-1 mb-1 transition-all"
-                                    type="button">
-                                    <i class="fab fa-twitter"></i>
-                                </button>
-                                <button
-                                    class="bg-secondary-brown text-accent hover-bg-accent hover:text-white w-8 h-8 rounded-full outline-none focus:outline-none mr-1 mb-1 transition-all"
-                                    type="button">
-                                    <i class="fab fa-facebook-f"></i>
-                                </button>
-                                <button
-                                    class="bg-secondary-brown text-accent hover-bg-accent hover:text-white w-8 h-8 rounded-full outline-none focus:outline-none mr-1 mb-1 transition-all"
-                                    type="button"><i class="fab fa-instagram"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-
-            </div>
-        </div>
-    </section>
-
-    {{-- Order Process Section --}}
-    <section class="pb-20 relative block bg-primary-dark">
-        <div class="bottom-auto top-0 left-0 right-0 w-full absolute pointer-events-none overflow-hidden -mt-20"
-            style="height: 80px; transform: translateZ(0px);">
-            <svg class="absolute bottom-0 overflow-hidden" xmlns="http://www.w3.org/2000/svg"
-                preserveAspectRatio="none" version="1.1" viewBox="0 0 2560 100" x="0" y="0">
-                <polygon style="fill: var(--primary-dark);" points="2560 0 2560 100 0 100"></polygon>
-            </svg>
-        </div>
-        <div class="container mx-auto px-4 lg:pt-24 lg:pb-64">
-            <div class="flex flex-wrap text-center justify-center" data-aos="fade-up">
-                <div class="w-full lg:w-6/12 px-4">
-                    <h2 class="text-4xl font-bold text-white">{{ $orderProcess['heading'] ?? 'Proses Pemesanan' }}</h2>
-                </div>
-            </div>
-            <div class="md:px-12 lg:px-40 mt-12 relative">
-
-                <ul class="list-none mt-6 relative">
-                    <!-- Timeline vertical line -->
-                    <div class="timeline-line hidden md:block" style="left: 20px;"></div>
-
-                    @foreach (($orderProcess['steps'] ?? []) as $key => $item)
-                    @php
-                        $stepText = is_array($item) ? ($item['description'] ?? '') : $item;
-                    @endphp
-                    <li class="py-4 relative w-full md:pl-16 text-left" data-aos="fade-up" data-aos-delay="{{ min($key * 100, 600) }}">
-                        <!-- Timeline dot desktop -->
-                        <div class="hidden md:flex absolute top-10 items-center justify-center w-8 h-8 rounded-full bg-accent border-4 border-primary-dark z-10 text-white font-bold text-sm shadow-lg" style="left: 21px; transform: translateX(-50%);">
-                            {{ $key+1 }}
-                        </div>
-
-                        <div class="glass-card-dark p-6 rounded-lg shadow-lg relative glow-accent hover-glow-accent" style="transition: all 0.3s ease;">
-                            <!-- Mobile dot -->
-                            <div class="md:hidden inline-block mb-3 px-3 py-1 bg-accent text-white rounded-full text-xs font-bold">
-                                Langkah {{ $key+1 }}
-                            </div>
-                            <h4 class="text-gray-200 font-light leading-relaxed mb-0">
-                                {{ $stepText }}
-                            </h4>
-                        </div>
-                    </li>
+                <ol class="route">
+                    @foreach ($steps as $i => $step)
+                        @php
+                            $stepTitle = is_array($step) ? ($step['title'] ?? '') : '';
+                            $stepDesc = is_array($step) ? ($step['description'] ?? '') : $step;
+                        @endphp
+                        <li class="stop">
+                            <div class="pin">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</div>
+                            @if (filled($stepTitle))<h3>{{ $stepTitle }}</h3>@endif
+                            <p>{{ $stepDesc }}</p>
+                        </li>
                     @endforeach
-                </ul>
-                <div class="text-center mt-16 relative z-10" data-aos="zoom-in">
-                    <p class="text-lg leading-relaxed mt-4 mb-4 text-gray-400 font-light">
-                        {{ $orderProcess['intro_text'] ?? 'Untuk proses negosiasi dan pemesanan, jangan sungkan untuk sekedar bertanya melalui no WhatsApp 0852-9897-2355 atau klik link dibawah ini :' }}
-                    </p>
-                    <div class="flex items-center justify-center mt-8">
-                        <a href="https://api.whatsapp.com/send?phone={{ config('site.whatsapp_number') }}&text={{ urlencode(config('site.whatsapp_message')) }}"
-                            class="text-lg bg-accent text-white hover-bg-accent font-bold uppercase px-8 py-3 rounded-md shadow-lg hover-glow-accent outline-none focus:outline-none border border-accent"
-                            style="transition: all 0.3s ease;"
-                            >
-                            {{ $orderProcess['cta_text'] ?? 'Hubungi Kami' }}
-                        </a>
+                </ol>
+                <div class="cta-row">
+                    <p>{{ $orderProcess['intro_text'] ?? 'Untuk proses negosiasi dan pemesanan, jangan sungkan untuk sekedar bertanya melalui WhatsApp.' }}</p>
+                    <a class="btn btn-or" href="{{ $waUrl }}" target="_blank" rel="noopener">{{ $orderProcess['cta_text'] ?? 'Hubungi Kami' }} →</a>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ================= TIM ================= --}}
+    @if ($show('team') && ! empty($members))
+        <section class="sec" id="tim" aria-labelledby="h-tim">
+            <div class="wrap">
+                <div class="sec-head">
+                    <span class="mono">§ {{ $nextNo() }} — Tim</span>
+                    <h2 class="h-l" id="h-tim">{{ $team['heading'] ?? 'Tim kami' }}</h2>
+                    <p>{{ $team['description'] ?? 'Tim GeoMap.web.id terdiri dari tenaga ahli pada bidangnya:' }}</p>
+                </div>
+                <div class="team">
+                    @foreach ($members as $key => $member)
+                        @php
+                            $memberImage = ! empty($member['image']) ? Storage::disk('public')->url($member['image']) : ($defaultTeamImages[$key] ?? asset('images/tim/fikri1.jpg'));
+                        @endphp
+                        <div class="mem">
+                            <div class="ph"><img src="{{ $memberImage }}" alt="{{ $member['name'] ?? '' }}" loading="lazy"></div>
+                            <div class="row"><b>{{ $member['name'] ?? '' }}</b><span class="mono">{{ $member['role'] ?? '' }}</span></div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ================= BLOG ================= --}}
+    @if ($show('blog') && $latestBlogs->isNotEmpty())
+        <section class="sec" id="blog" aria-labelledby="h-blog">
+            <div class="wrap">
+                <div class="sec-head">
+                    <span class="mono">§ {{ $nextNo() }} — Catatan Lapangan</span>
+                    <h2 class="h-l" id="h-blog">{{ $blogSection['heading'] ?? 'Artikel Terbaru' }}</h2>
+                    <a class="btn btn-line" href="{{ route('guest.blog') }}">Semua artikel →</a>
+                </div>
+                @if (! empty($blogSection['description']))
+                    <p style="max-width:620px;color:var(--ink-2);margin:-36px 0 40px">{{ $blogSection['description'] }}</p>
+                @endif
+                <div class="blog">
+                    @php $first = $latestBlogs->first(); @endphp
+                    <a class="post-big" href="{{ route('guest.blog.show', ['id' => $first->id]) }}">
+                        <div class="ph"><img src="{{ $first->gambar_url }}" alt="{{ $first->title }}" loading="lazy"></div>
+                        <span class="meta mono">{{ $first->updated_at->locale('id')->diffForHumans() }}</span>
+                        <h3>{{ $first->title }}</h3>
+                    </a>
+                    <div class="post-list">
+                        @foreach ($latestBlogs->skip(1) as $post)
+                            <a href="{{ route('guest.blog.show', ['id' => $post->id]) }}">
+                                <div class="ph"><img src="{{ $post->gambar_url }}" alt="{{ $post->title }}" loading="lazy"></div>
+                                <div>
+                                    <span class="meta mono">{{ $post->updated_at->locale('id')->diffForHumans() }}</span>
+                                    <h3>{{ $post->title }}</h3>
+                                </div>
+                            </a>
+                        @endforeach
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
+    {{-- ================= FAQ ================= --}}
+    @if ($show('faq') && ! empty($faqItems))
+        <section class="sec" id="faq" aria-labelledby="h-faq">
+            <div class="wrap faq">
+                <div>
+                    <span class="mono kicker">§ {{ $nextNo() }} — Tanya Jawab</span>
+                    <h2 class="h-l" id="h-faq" style="margin-top:18px">{{ $faq['heading'] ?? 'Sebelum memesan' }}</h2>
+                </div>
+                <div>
+                    @foreach ($faqItems as $i => $item)
+                        <details @if($i === 0) open @endif>
+                            <summary>{{ $item['question'] ?? '' }}</summary>
+                            <p>{{ $item['answer'] ?? '' }}</p>
+                        </details>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
-</x-guest-layout>
+    {{-- ================= CTA AKHIR ================= --}}
+    @if ($show('final_cta'))
+        <section class="sec final" aria-labelledby="h-cta">
+            <svg class="contour" data-contour data-seed="3" data-stroke="#ffffff" aria-hidden="true"></svg>
+            <div class="wrap">
+                <h2 class="h-xl" id="h-cta">{{ $finalCta['heading'] ?? 'Punya wilayah yang perlu dipetakan?' }}</h2>
+                <a class="btn btn-ink" href="{{ $waUrl }}" target="_blank" rel="noopener">{{ $finalCta['cta_text'] ?? 'Mulai konsultasi gratis' }} →</a>
+            </div>
+        </section>
+    @endif
+</x-geomap-layout>

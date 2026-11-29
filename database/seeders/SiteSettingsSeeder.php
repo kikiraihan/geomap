@@ -132,6 +132,79 @@ class SiteSettingsSeeder extends Seeder
                     ],
                 ],
             ],
+            // ---- Ditambahkan saat revamp landing page (2026-11) ----
+            [
+                'key' => 'landing_sections',
+                'group' => 'landing',
+                'value' => [
+                    'show_tools_strip' => true,
+                    'show_map_types' => true,
+                    'show_data_processing' => true,
+                    'show_about' => true,
+                    'show_products' => true,
+                    'show_order_process' => true,
+                    'show_team' => true,
+                    'show_blog' => true,
+                    'show_faq' => true,
+                    'show_final_cta' => true,
+                    'show_products_menu' => true,
+                ],
+            ],
+            [
+                'key' => 'landing_tools_strip',
+                'group' => 'landing',
+                'value' => [
+                    'label' => 'Perangkat kerja kami',
+                    'items' => ['ArcGIS', 'QGIS', 'Drone Fotogrametri', 'Citra Satelit', 'SHP · KML · GeoJSON'],
+                ],
+            ],
+            [
+                'key' => 'landing_products',
+                'group' => 'landing',
+                'value' => [
+                    'heading' => 'Aplikasi dari GeoMap',
+                    'description' => '',
+                    'cta_text' => 'Semua produk',
+                    'page_title' => 'Produk GeoMap',
+                    'page_description' => 'Aplikasi dan alat bantu dari GeoMap untuk bekerja dengan peta dan data spasial.',
+                ],
+            ],
+            [
+                'key' => 'landing_tools',
+                'group' => 'landing',
+                'value' => [
+                    'enabled' => true,
+                    'menu_label' => 'Tools',
+                    'badge' => 'SEGERA',
+                    'stamp' => 'SEDANG DISURVEI',
+                    'title' => 'Tools GeoMap segera hadir',
+                    'description' => 'Kami sedang menyiapkan alat bantu GIS gratis yang bisa dipakai langsung di browser.',
+                    'items' => ['Konversi koordinat DMS ⇄ desimal', 'Konversi KML ⇄ SHP ⇄ GeoJSON', 'Kalkulator skala peta'],
+                    'cta_text' => 'Kabari saya lewat WhatsApp',
+                    'cta_message' => 'Halo, kabari saya kalau Tools GeoMap sudah rilis',
+                ],
+            ],
+            [
+                'key' => 'landing_faq',
+                'group' => 'landing',
+                'value' => [
+                    'heading' => 'Sebelum memesan',
+                    'items' => [
+                        ['question' => 'Berapa lama pengerjaan satu peta?', 'answer' => 'Tergantung jenis peta dan ketersediaan data. Estimasi waktu diberikan saat konsultasi, sebelum pengerjaan dimulai.'],
+                        ['question' => 'Apakah bisa untuk peta skripsi / tesis?', 'answer' => 'Bisa — mulai dari peta lokasi penelitian, titik sampel, sampai peta hasil analisis.'],
+                        ['question' => 'Format file apa yang saya terima?', 'answer' => 'JPEG/PDF siap cetak, SHP, atau format lain sesuai kebutuhan.'],
+                        ['question' => 'Bagaimana kalau peta belum sesuai?', 'answer' => 'Ajukan revisi sampai peta sesuai dengan yang Anda butuhkan.'],
+                    ],
+                ],
+            ],
+            [
+                'key' => 'landing_final_cta',
+                'group' => 'landing',
+                'value' => [
+                    'heading' => 'Punya wilayah yang perlu dipetakan?',
+                    'cta_text' => 'Mulai konsultasi gratis',
+                ],
+            ],
             [
                 'key' => 'seo_home',
                 'group' => 'seo',

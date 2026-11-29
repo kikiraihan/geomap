@@ -30,6 +30,20 @@
 - **Views**: `resources/views/` (Blade templates)
 - **Routes**: `routes/web.php` — standard GET routes
 - **Interactive behavior**: Use **vanilla JavaScript only** (no Livewire, no Alpine.js)
+- **Landing page & `/produk`** use the "map sheet" theme: `<x-geomap-layout>`
+  (`resources/views/components/geomap-layout.blade.php`), static assets
+  `public/css/geomap/landing.css` + `public/js/geomap/landing.js` (no Vite build — the PHP
+  image has no Node). Blog pages still use `layouts/guest` (`<x-guest-layout>`).
+  The pre-revamp home view is kept as `guest/home-legacy.blade.php` for reference.
+- Every landing section except the hero can be hidden from admin → Landing Page →
+  "Tampilan Section" (`landing_sections.show_<key>`, missing key = shown). A field the admin
+  saved empty means "hide"; a key never saved falls back to the view's default.
+- **Products** (`App\Models\Product`, table `products`, admin → Produk): dynamic list for the
+  landing "Produk" section and `GET /produk` (`guest.products`). `is_active` hides one product;
+  the section/menu hide when none are active. `Product::forSite()` tolerates the table not
+  existing yet (deploy pulls code before `migrate`).
+- WhatsApp number/message: `App\Support\SiteContact` (admin → Landing Page → Kontak, fallback
+  `config/site.php`).
 
 ### Admin Panel
 
@@ -51,7 +65,7 @@
 
 The site has existing search engine rankings. When modifying routes or views:
 
-- **Never change existing URL paths** (`/`, `/blog`, `/blog/{id}`)
+- **Never change existing URL paths** (`/`, `/blog`, `/blog/{id}`; `/produk` added 2026-11)
 - **Preserve all SEO meta tags** (title, description, robots, Open Graph, canonical)
 - **Keep the same route names** (`home`, `guest.blog`, `guest.blog.show`)
 - **Maintain heading hierarchy** and semantic HTML structure
@@ -83,6 +97,15 @@ docker compose exec app bash  # Shell into the PHP container
 ```bash
 composer dev    # Starts: php artisan serve, queue, pail, vite (concurrently)
 ```
+
+### Deployment (CI/CD)
+
+Push to `main` → `.github/workflows/deploy.yml`: runs `php artisan test`, then SSHes to the
+server and runs `make deploy` (`git pull --ff-only` → `make deploy-run`: compose up, composer
+install `--no-dev`, clear caches, migrate, cache, restart app + wait for healthcheck, restart
+nginx). Secrets: `SSH_HOST`, `SSH_USERNAME`, `SSH_PRIVATE_KEY` (+ optional `SSH_PORT`,
+`DEPLOY_PATH`). Keep new deploy steps in `deploy-run`, not after `git pull` in `deploy` (make
+has already parsed the old recipe). See `_how_to/deploy-server.md` §9.
 
 ### Common Commands
 

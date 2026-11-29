@@ -133,7 +133,8 @@
     {{ $footer ?? '' }}
 
     {{-- Floating WhatsApp Button --}}
-    <a href="https://api.whatsapp.com/send?phone={{ $waPhone ?? config('site.whatsapp_number') }}&text={{ urlencode($waMessage ?? config('site.whatsapp_message')) }}"
+    {{-- Nomor/pesan default dari admin → Landing Page → Kontak (fallback: config/site.php) --}}
+    <a href="https://api.whatsapp.com/send?phone={{ $waPhone ?? \App\Support\SiteContact::whatsappNumber() }}&text={{ urlencode($waMessage ?? \App\Support\SiteContact::whatsappMessage()) }}"
        target="_blank"
        title="Hubungi Kami via WhatsApp"
        class="fixed bottom-6 right-4 z-50 flex items-center justify-center group hover:brightness-110 transition-all duration-300">

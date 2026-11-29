@@ -293,6 +293,58 @@ TRUSTED_PROXIES=*
 
 ---
 
+## 9. CI/CD Otomatis (GitHub Actions)
+
+Setiap **push ke `main`**, workflow `.github/workflows/deploy.yml` berjalan:
+
+1. **tests** — `composer install` lalu `php artisan test` (sqlite in-memory, tanpa PostgreSQL).
+2. **deploy** — hanya kalau test hijau: SSH ke server lalu `cd /var/www/geomap && make deploy`.
+
+`make deploy` (lihat `Makefile`) = `git pull --ff-only` lalu `make deploy-run`:
+`docker compose up -d` → `composer install --no-dev` → clear cache → `migrate --force`
+→ `storage:link` → cache config/route/view → `filament:optimize` → restart `app`,
+tunggu healthcheck PHP-FPM → restart `nginx`.
+
+Bisa juga dijalankan manual dari tab **Actions → Test & Deploy to Production → Run workflow**.
+
+### Secrets yang wajib diisi (GitHub → Settings → Secrets and variables → Actions)
+
+| Secret | Isi |
+|---|---|
+| `SSH_HOST` | IP / domain server |
+| `SSH_USERNAME` | user SSH di server (yang punya akses docker & folder project) |
+| `SSH_PRIVATE_KEY` | private key (isi lengkap, termasuk baris `-----BEGIN ...`) |
+| `SSH_PORT` | *(opsional)* default `22` |
+| `DEPLOY_PATH` | *(opsional)* default `/var/www/geomap` |
+
+### Menyiapkan SSH key untuk GitHub Actions
+
+```bash
+# Di laptop / server: buat key khusus deploy (tanpa passphrase)
+ssh-keygen -t ed25519 -C "github-actions-geomap" -f ~/.ssh/geomap_deploy -N ""
+
+# Pasang public key-nya di server
+ssh-copy-id -i ~/.ssh/geomap_deploy.pub user@server
+
+# Isi secret SSH_PRIVATE_KEY dengan isi file ini
+cat ~/.ssh/geomap_deploy
+```
+
+### Syarat di server
+
+- Folder project di `/var/www/geomap` dan branch yang ter-checkout = `main`.
+- `make` terpasang (`sudo apt install make -y`).
+- Working tree bersih — `git pull --ff-only` menolak kalau ada perubahan lokal
+  di server. Jangan edit file langsung di server; ubah lewat repo.
+- Healthcheck `app` baru aktif setelah `docker compose up -d` pertama dengan
+  `docker-compose.yml` versi baru (deploy pertama otomatis melakukannya).
+
+> Port `8080` (nginx container) dan `5432` (PostgreSQL) sekarang hanya terbuka di
+> `127.0.0.1`. Nginx host tetap bisa proxy ke `127.0.0.1:8080`. Untuk akses DB dari
+> laptop pakai SSH tunnel: `ssh -L 5432:127.0.0.1:5432 user@server`.
+
+---
+
 ## Perintah Maintenance
 
 ### Restart semua services
@@ -303,6 +355,9 @@ docker compose restart
 ```
 
 ### Update code dari Git
+
+Normalnya otomatis lewat CI/CD (lihat bagian 9). Manual: `make deploy`.
+Langkah lengkapnya kalau tanpa Makefile:
 
 ```bash
 cd /var/www/geomap
@@ -380,3 +435,4 @@ docker compose exec pgsql psql -U postgres geomap
 - [ ] `APP_URL=https://geomap.web.id` di `.env`
 - [ ] `config:cache`, `route:cache`, `view:cache`
 - [ ] Test: Homepage, Blog, Admin login
+- [ ] Secrets GitHub Actions diisi (bagian 9) → push ke `main` menjalankan deploy
