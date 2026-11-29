@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Filament\Resources\Users\Schemas;
+
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Schema;
+
+class UserInfolist
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextEntry::make('name')
+                ->label('Nama'),
+
+            TextEntry::make('email')
+                ->label('Email'),
+
+            TextEntry::make('email_verified_at')
+                ->label('Verifikasi Email')
+                ->dateTime('d M Y H:i')
+                ->placeholder('Belum Diverifikasi'),
+
+            TextEntry::make('created_at')
+                ->label('Dibuat')
+                ->dateTime('d M Y H:i'),
+
+            TextEntry::make('updated_at')
+                ->label('Terakhir Diubah')
+                ->dateTime('d M Y H:i'),
+        ]);
+    }
+}

@@ -1,0 +1,61 @@
+perhatikan file2 berikut:
+
+model 
+| `app/Models/Blog.php` | Model custom untuk fitur Blog |
+
+livewire
+| `app/Http/Livewire/GuestBlog.php` | Livewire guest blog list |
+| `app/Http/Livewire/GuestBlogShow.php` | Livewire guest blog detail |
+
+view
+| `resources/views/welcome_lama.blade.php` | Landing page — **heavily customized** | 
+| `resources/views/livewire/guest-blog.blade.php` | Guest blog list |
+| `resources/views/livewire/guest-blog-show.blade.php` | Guest blog detail |
+
+Layouts
+| `resources/views/layouts/app.blade.php` | ⚠️ Bawaan — kemungkinan **di-edit** |
+| `resources/views/layouts/guest.blade.php` | ⚠️ Bawaan — kemungkinan **di-edit** |
+| `resources/views/layouts/navigation.blade.php` | ⚠️ Bawaan — kemungkinan **di-edit** |
+
+Blade Components — Custom
+| `resources/views/components/error-input.blade.php` | Custom error display |
+| `resources/views/components/input-standar.blade.php` | Custom input standard |
+| `resources/views/components/loading-spin.blade.php` | Loading spinner |
+| `resources/views/components/select-standar.blade.php` | Custom select |
+| `resources/views/components/molecul/Select-Search.blade.php` | Select dengan search |
+| `resources/views/components/molecul/data-dash.blade.php` | Dashboard data component |
+| `resources/views/components/molecul/dropdown-tabel-item.blade.php` | Dropdown item tabel |
+| `resources/views/components/molecul/dropdown-tabel.blade.php` | Dropdown tabel |
+| `resources/views/components/molecul/select-search-lite.blade.php` | Select search versi lite |
+| `resources/views/components/organism/upload-gambar.blade.php` | Upload gambar component |
+
+
+file-file ini adalah kode lama saat masih pake laravel versi lama, sebelum saya pake filament, dan ini hanya kode untuk tampilan depan. saya sengaja ini tetap ada agar SEO saya tidak terpengaruh. saya sekarang telah berpindah ke versi laravel 12 dan pakai filament panel untuk manage data-data blog. proses perpindahan belum selesai. bantu saya setup kembali project saya dengan rapi tapi tetap mempertahankan seo lama. 
+
+ingat bantu saya pertahankan hal2 terkait SEO consistency dan seo rank seperti tag2 seo lama, robot, path harus tetap ada. 
+
+Untuk kedepannya saya ingin tampilan pada guest tetap sama, tapi tidak lagi pake livewire, cukup controller biasa dan view dengan code2 javascript interaktif sebagai pengganti. adapun untuk admin sekarang saya sudah pake filament, maka bantu saya setup keseluruhan fungsi manage blog. anda bisa memberi saya saran jika ada yang perlu ditambahkan. 
+
+// ini halaman landing harusnya pake resources/views/welcome_lama.blade.php tapi nanti bikinkan file controller sendiri dan file view landing sendiri yang dicopy dari welcome_lama . 
+Route::get('/', function () {
+    return view('welcome');
+})->name('home');
+
+// tolong pertahankan path route serta hal2 lain terkait seo tapi kali ini gunakan blade dan controller laravel biasa. function2 interaktif gunakan javascript vanilla biasa
+Route::get('/blog', GuestBlog::class)
+->name('guest.blog');
+Route::get('/blog/{id}', GuestBlogShow::class)
+->name('guest.blog.show');
+
+
+
+oh iya untuk database saya ingin pake pgsql, jadi bantu juga setup env dan infranya.
+pgsql
+PostgreSQL 17.0
+port: 5432
+host: 127.0.0.1
+user: postgres
+no password
+database: geomap
+
+bikin folder .docker untuk laravel ini, serta docker compose yml nya untuk seluruh infrastructure

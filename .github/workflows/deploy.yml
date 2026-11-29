@@ -1,0 +1,76 @@
+name: GeoMap CI/CD — Production
+
+# Judul tiap run di tab Actions: branch + pemicu (push / manual) + siapa.
+run-name: "Deploy ${{ github.ref_name }} ke geomap.web.id (${{ github.event_name == 'workflow_dispatch' && 'manual' || 'push' }} oleh @${{ github.actor }})"
+
+# Setiap push ke `main` menjalankan test dulu; deploy ke server hanya jalan
+# kalau test hijau. Bisa juga dijalankan manual dari tab Actions.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Jangan sampai dua deploy jalan bersamaan di server yang sama (mis. dua push
+# beruntun). Deploy yang sedang berjalan dibiarkan selesai, yang baru menunggu.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Test suite · PHP 8.3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite, gd, zip, bcmath
+          coverage: none
+
+      - name: Cache dependensi Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependensi Composer
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Siapkan .env & APP_KEY
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # phpunit.xml memakai sqlite in-memory, jadi tidak butuh PostgreSQL di CI.
+      - name: Jalankan PHPUnit
+        run: php artisan test
+
+  deploy:
+    name: Deploy · geomap.web.id
+    environment:
+      name: production
+      url: https://geomap.web.id
+    needs: tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: SSH ke server & make deploy
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          # Bawaan ssh-action hanya 10m. Deploy normal selesai < 2 menit, jadi
+          # menyentuh batas ini berarti ada yang macet — ini hanya jaring pengaman.
+          command_timeout: 30m
+          script: |
+            cd ${{ secrets.DEPLOY_PATH || '/var/www/geomap' }}
+            make deploy

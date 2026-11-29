@@ -1,0 +1,66 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: .docker/php/Dockerfile
+    container_name: geomap-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    networks:
+      - geomap-network
+    depends_on:
+      - pgsql
+    # Dipakai `make deploy` / `make rebuild` untuk menunggu PHP-FPM siap
+    # sebelum nginx di-restart (pola yang sama dengan katili.dev).
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9000' 2>/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  nginx:
+    image: nginx:alpine
+    container_name: geomap-nginx
+    restart: unless-stopped
+    ports:
+      # Hanya bisa diakses dari host (nginx host → proxy_pass 127.0.0.1:8080).
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./:/var/www
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - geomap-network
+    depends_on:
+      - app
+
+  pgsql:
+    image: postgres:17
+    container_name: geomap-pgsql
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: geomap
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di .env}
+    ports:
+      # Hanya dari host. Akses DB dari luar server: pakai SSH tunnel.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - geomap-pgsql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d geomap"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - geomap-network
+
+networks:
+  geomap-network:
+    driver: bridge
+
+volumes:
+  geomap-pgsql-data:
+    driver: local
