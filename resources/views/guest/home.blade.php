@@ -34,6 +34,14 @@
     $heroTagline = array_key_exists('tagline', $hero) ? $hero['tagline'] : 'untuk skripsi, proyek & izin usaha.';
     $heroSecondary = array_key_exists('secondary_cta_text', $hero) ? $hero['secondary_cta_text'] : 'Lihat jenis peta';
     $mapItems = array_values(array_filter($mapTypes['items'] ?? [], fn ($i) => filled(is_array($i) ? ($i['name'] ?? '') : $i)));
+    // "Dan lain-lain" bukan jenis peta — tampil di catatan bawah legenda, tidak dihitung.
+    $mapHasOthers = false;
+    $mapItems = array_values(array_filter($mapItems, function ($i) use (&$mapHasOthers) {
+        $isOthers = (bool) preg_match('/^\s*(dan\s+)?lain[\s-]*lain/i', is_array($i) ? ($i['name'] ?? '') : $i);
+        $mapHasOthers = $mapHasOthers || $isOthers;
+
+        return ! $isOthers;
+    }));
     $heroFacts = $hero['facts'] ?? [
         ['value' => (count($mapItems) ?: 18).'+', 'label' => 'jenis peta'],
         ['value' => '∞', 'label' => 'revisi sampai sesuai'],
@@ -44,6 +52,8 @@
     $stripItems = $toolsStrip['items'] ?? ['ArcGIS', 'QGIS', 'Drone Fotogrametri', 'Citra Satelit', 'SHP · KML · GeoJSON'];
     $mapImage = ! empty($mapTypes['image']) ? Storage::disk('public')->url($mapTypes['image']) : asset('images/map.webp');
     $dataItems = array_values(array_filter($dataProcessing['items'] ?? [], fn ($i) => filled(is_array($i) ? ($i['name'] ?? '') : $i)));
+    $dataHasOthers = (bool) collect($dataItems)->contains(fn ($i) => preg_match('/^\s*(dan\s+)?lain[\s-]*lain/i', is_array($i) ? ($i['name'] ?? '') : $i));
+    $dataItems = array_values(array_filter($dataItems, fn ($i) => ! preg_match('/^\s*(dan\s+)?lain[\s-]*lain/i', is_array($i) ? ($i['name'] ?? '') : $i)));
     $aboutImage = ! empty($about['image']) ? Storage::disk('public')->url($about['image']) : asset('images/DroneRSBayangkara.jpg');
     $featureItems = $features['items'] ?? [];
     $steps = array_values(array_filter($orderProcess['steps'] ?? [], fn ($s) => filled(is_array($s) ? ($s['description'] ?? $s['title'] ?? '') : $s)));
@@ -157,7 +167,7 @@
                             @endforeach
                         </div>
                         <div class="legend-foot mono">
-                            <span>Total {{ count($mapItems) }} jenis peta</span>
+                            <span>Total {{ count($mapItems) }} jenis peta{{ $mapHasOthers ? ' · & lain-lain sesuai pesanan' : '' }}</span>
                             <a href="{{ \App\Support\SiteContact::whatsappUrl('Halo, saya ingin bertanya tentang jenis peta lain') }}" target="_blank" rel="noopener">Tanya jenis peta lain →</a>
                         </div>
                     </div>
@@ -186,6 +196,9 @@
                         @foreach ($dataItems as $i => $item)
                             <li><span class="mono">{{ chr(65 + ($i % 26)) }}</span>{{ $text($item) }}</li>
                         @endforeach
+                        @if ($dataHasOthers)
+                            <li><span class="mono">+</span><span style="color:#a7a49b">Dan lain-lain, sesuai kebutuhan</span></li>
+                        @endif
                     </ol>
                 </div>
             </div>
