@@ -99,4 +99,23 @@ class LandingPageTest extends TestCase
         $this->assertSame('geomap-viewer', $a->slug);
         $this->assertSame('geomap-viewer-2', $b->slug);
     }
+
+    public function test_about_gallery_uses_admin_photos_or_defaults(): void
+    {
+        $this->get('/')->assertOk()->assertSee('data-gallery', false)->assertSee('images/tim/all.jpg', false);
+
+        SiteSetting::set('landing_about', [
+            'heading' => 'Cerita kami',
+            'paragraph_1' => '<p>Bab satu</p>',
+            'gallery' => [
+                ['image' => 'landing/gallery/a.jpg', 'caption' => 'Pengukuran GPS', 'place' => 'Gowa'],
+                ['image' => 'landing/gallery/b.jpg', 'caption' => 'Terbang drone', 'place' => 'Maros'],
+            ],
+        ]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Pengukuran GPS')->assertSee('landing/gallery/b.jpg', false)
+            ->assertSee('Bab satu', false)->assertSee('data-lightbox', false)
+            ->assertDontSee('images/tim/all.jpg', false);
+    }
 }

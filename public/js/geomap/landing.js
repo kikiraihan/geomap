@@ -5,6 +5,7 @@
    3. Menu HP
    4. Modal Tools "segera hadir"
    5. /blog: peta indeks, pratinjau gambar, filter judul
+   6. Galeri foto lapangan (carousel + lightbox)
    ============================================================= */
 (function () {
     'use strict';
@@ -209,11 +210,94 @@
         }
     }
 
+    // ---------- 6. Galeri foto lapangan (carousel + lightbox) ----------
+    function initGallery() {
+        var root = document.querySelector('[data-gallery]');
+        if (!root) return;
+        var track = root.querySelector('[data-g-track]');
+        var slides = track.querySelectorAll('.g-slide');
+        var items = [];
+        try { items = JSON.parse(root.querySelector('[data-g-items]').textContent || '[]'); } catch (e) { items = []; }
+        var cur = 0, total = slides.length;
+        var curEl = root.querySelector('[data-g-cur]');
+        var cap = root.querySelector('[data-g-cap]');
+        var thumbs = root.querySelectorAll('[data-g-go]');
+        var pad = function (n) { return (n < 9 ? '0' : '') + (n + 1); };
+
+        function render(i) {
+            cur = i;
+            if (curEl) curEl.textContent = pad(i);
+            var it = items[i] || {};
+            if (cap) cap.innerHTML = '';
+            if (cap) {
+                var t = document.createElement('span'); t.className = 't'; t.textContent = it.caption || '';
+                var p = document.createElement('span'); p.className = 'mono'; p.textContent = it.place || '';
+                cap.appendChild(t); cap.appendChild(p);
+            }
+            thumbs.forEach(function (b, k) {
+                b.setAttribute('aria-selected', k === i ? 'true' : 'false');
+                if (k === i && b.scrollIntoView && b.parentNode.scrollWidth > b.parentNode.clientWidth) {
+                    b.parentNode.scrollTo({ left: b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+                }
+            });
+        }
+        function go(i) {
+            i = (i + total) % total;
+            track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+            render(i);
+        }
+        // Geser manual (swipe/scroll) → sinkronkan indikator.
+        var st;
+        track.addEventListener('scroll', function () {
+            clearTimeout(st);
+            st = setTimeout(function () {
+                var i = Math.round(track.scrollLeft / track.clientWidth);
+                if (i !== cur && i >= 0 && i < total) render(i);
+            }, 80);
+        }, { passive: true });
+        var prev = root.querySelector('[data-g-prev]'), next = root.querySelector('[data-g-next]');
+        if (prev) prev.addEventListener('click', function () { go(cur - 1); });
+        if (next) next.addEventListener('click', function () { go(cur + 1); });
+        thumbs.forEach(function (b) { b.addEventListener('click', function () { go(+b.getAttribute('data-g-go')); }); });
+        track.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        });
+
+        // Lightbox
+        var lb = document.querySelector('[data-lightbox]');
+        if (!lb || typeof lb.showModal !== 'function') return;
+        var lbImg = lb.querySelector('[data-lb-img]'), lbCap = lb.querySelector('[data-lb-cap]'), lbCount = lb.querySelector('[data-lb-count]');
+        var lbi = 0;
+        function show(i) {
+            lbi = (i + total) % total;
+            var it = items[lbi] || {};
+            lbImg.src = it.src || '';
+            lbImg.alt = it.caption || '';
+            lbCap.textContent = [it.caption, it.place].filter(Boolean).join(' — ');
+            lbCount.textContent = pad(lbi) + ' / ' + pad(total - 1);
+        }
+        root.querySelectorAll('[data-g-open]').forEach(function (b) {
+            b.addEventListener('click', function () { show(+b.getAttribute('data-g-open')); lb.showModal(); document.body.classList.add('lock'); });
+        });
+        lb.addEventListener('close', function () { document.body.classList.remove('lock'); go(lbi); });
+        lb.querySelector('[data-lb-close]').addEventListener('click', function () { lb.close(); });
+        lb.querySelector('[data-lb-prev]').addEventListener('click', function () { show(lbi - 1); });
+        lb.querySelector('[data-lb-next]').addEventListener('click', function () { show(lbi + 1); });
+        lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+        lb.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') show(lbi - 1);
+            if (e.key === 'ArrowRight') show(lbi + 1);
+        });
+        if (total < 2) { lb.querySelector('[data-lb-prev]').hidden = true; lb.querySelector('[data-lb-next]').hidden = true; }
+    }
+
     function init() {
         drawAll(true);
         initParallax();
         initUi();
         initBlogIndex();
+        initGallery();
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
