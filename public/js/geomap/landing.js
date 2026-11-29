@@ -1,0 +1,161 @@
+/* =============================================================
+   GeoMap — perilaku halaman publik (vanilla JS, tanpa build)
+   1. Garis kontur topografi (value noise + marching squares)
+   2. Parallax background hero
+   3. Menu HP
+   4. Modal Tools "segera hadir"
+   ============================================================= */
+(function () {
+    'use strict';
+
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---------- 1. Kontur ----------
+    function rng(seed) {
+        return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    }
+
+    function noiseField(seed, w, h, cell) {
+        var r = rng(seed), gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2, g = [];
+        for (var i = 0; i < gw * gh; i++) g.push(r());
+        var s = function (t) { return t * t * (3 - 2 * t); };
+        return function (x, y) {
+            x /= cell; y /= cell;
+            var xi = Math.floor(x), yi = Math.floor(y), xf = s(x - xi), yf = s(y - yi);
+            var a = g[yi * gw + xi], b = g[yi * gw + xi + 1], c = g[(yi + 1) * gw + xi], d = g[(yi + 1) * gw + xi + 1];
+            return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf;
+        };
+    }
+
+    var CASES = { 1: [3, 2], 2: [2, 1], 3: [3, 1], 4: [0, 1], 5: [3, 0, 2, 1], 6: [0, 2], 7: [3, 0], 8: [3, 0], 9: [0, 2], 10: [0, 1, 3, 2], 11: [0, 1], 12: [3, 1], 13: [2, 1], 14: [3, 2] };
+
+    function drawContours(svg) {
+        var W = Math.max(svg.clientWidth, 320), H = Math.max(svg.clientHeight, 240);
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.setAttribute('preserveAspectRatio', 'none');
+        var seed = parseInt(svg.getAttribute('data-seed'), 10) || 1;
+        var n1 = noiseField(seed, W, H, 420), n2 = noiseField(seed * 7, W, H, 160);
+        var step = W < 700 ? 10 : 8, cols = Math.ceil(W / step) + 1, rows = Math.ceil(H / step) + 1;
+        var v = new Float32Array(cols * rows), i, j;
+        for (j = 0; j < rows; j++) for (i = 0; i < cols; i++) v[j * cols + i] = n1(i * step, j * step) * 0.8 + n2(i * step, j * step) * 0.2;
+
+        var thin = '', thick = '', levels = 26;
+        for (var L = 1; L < levels; L++) {
+            var t = L / levels, path = '';
+            for (j = 0; j < rows - 1; j++) for (i = 0; i < cols - 1; i++) {
+                var a = v[j * cols + i], b = v[j * cols + i + 1], c = v[(j + 1) * cols + i + 1], e = v[(j + 1) * cols + i];
+                var idx = (a > t ? 8 : 0) | (b > t ? 4 : 0) | (c > t ? 2 : 0) | (e > t ? 1 : 0);
+                if (idx === 0 || idx === 15) continue;
+                var x = i * step, y = j * step;
+                var P = [
+                    [x + step * (t - a) / (b - a), y],          // 0 atas
+                    [x + step, y + step * (t - b) / (c - b)],   // 1 kanan
+                    [x + step * (t - e) / (c - e), y + step],   // 2 bawah
+                    [x, y + step * (t - a) / (e - a)]           // 3 kiri
+                ];
+                var seg = CASES[idx];
+                for (var k = 0; k < seg.length; k += 2) {
+                    var p = P[seg[k]], q = P[seg[k + 1]];
+                    path += 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'L' + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+                }
+            }
+            if (L % 5 === 0) thick += path; else thin += path;
+        }
+        var st = svg.getAttribute('data-stroke') || '#B9AE97';
+        svg.innerHTML = '<path d="' + thin + '" fill="none" stroke="' + st + '" stroke-width=".8" vector-effect="non-scaling-stroke"/>' +
+            '<path d="' + thick + '" fill="none" stroke="' + st + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+        svg.setAttribute('data-drawn', W + 'x' + H);
+    }
+
+    function drawAll(force) {
+        document.querySelectorAll('svg[data-contour]').forEach(function (svg) {
+            if (svg.offsetParent === null && !svg.closest('.modal')) return;
+            var size = Math.max(svg.clientWidth, 320) + 'x' + Math.max(svg.clientHeight, 240);
+            if (force || svg.getAttribute('data-drawn') !== size) drawContours(svg);
+        });
+    }
+    window.gmDrawContours = drawAll;
+
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () { drawAll(false); }, 250);
+    });
+
+    // ---------- 2. Parallax hero ----------
+    function initParallax() {
+        var hero = document.querySelector('[data-parallax-hero]');
+        if (!hero || reduceMotion) return;
+        var bg = hero.querySelector('.hero-bg'), ct = hero.querySelector('.contour');
+        var ticking = false;
+        function update() {
+            var y = window.scrollY, h = hero.offsetHeight;
+            if (y <= h * 1.2) {
+                if (bg) bg.style.transform = 'translate3d(0,' + (y * 0.35).toFixed(1) + 'px,0)';
+                if (ct) ct.style.transform = 'translate3d(0,' + (y * 0.12).toFixed(1) + 'px,0)';
+            }
+            ticking = false;
+        }
+        window.addEventListener('scroll', function () {
+            if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }, { passive: true });
+        update();
+    }
+
+    // ---------- 3 & 4. Menu HP + modal ----------
+    function openLayer(el) {
+        el.classList.add('on');
+        document.body.classList.add('lock');
+        var svg = el.querySelector('svg[data-contour]');
+        if (svg) drawContours(svg);
+        var focusable = el.querySelector('.x, button, a');
+        if (focusable) focusable.focus();
+    }
+    function closeLayer(el) {
+        el.classList.remove('on');
+        if (!document.querySelector('.modal.on, .mnav.on')) document.body.classList.remove('lock');
+    }
+
+    function initUi() {
+        var mnav = document.getElementById('gm-mnav');
+        document.querySelectorAll('[data-open-menu]').forEach(function (b) {
+            b.addEventListener('click', function () { if (mnav) openLayer(mnav); });
+        });
+        if (mnav) {
+            mnav.addEventListener('click', function (e) {
+                if (e.target.closest('[data-close-menu]') || e.target.closest('a')) closeLayer(mnav);
+            });
+        }
+
+        var modal = document.getElementById('gm-tools-modal');
+        document.querySelectorAll('[data-open-tools]').forEach(function (b) {
+            b.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (mnav) closeLayer(mnav);
+                if (modal) openLayer(modal);
+            });
+        });
+        if (modal) {
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal || e.target.closest('.x')) closeLayer(modal);
+            });
+            if (location.hash === '#tools') openLayer(modal);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            document.querySelectorAll('.modal.on, .mnav.on').forEach(closeLayer);
+        });
+    }
+
+    function init() {
+        drawAll(true);
+        initParallax();
+        initUi();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+    // Font web bisa mengubah tinggi section setelah load → gambar ulang kontur.
+    window.addEventListener('load', function () { drawAll(false); });
+})();

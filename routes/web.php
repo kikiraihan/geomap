@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Route;
 // Landing page
 Route::get('/', [GuestController::class, 'home'])->name('home');
 
+// Produk / aplikasi GeoMap (baru — isi dari admin → Produk)
+Route::get('/produk', [GuestController::class, 'products'])->name('guest.products');
+
 // Blog list
 Route::get('/blog', [GuestController::class, 'blogList'])->name('guest.blog');
 

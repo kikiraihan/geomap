@@ -12,11 +12,13 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -51,6 +53,31 @@ class ManageLandingPage extends Page
         'order_process' => ['key' => 'landing_order_process', 'group' => 'landing'],
         'seo' => ['key' => 'seo_home', 'group' => 'seo'],
         'footer' => ['key' => 'footer', 'group' => 'footer'],
+        // Ditambahkan saat revamp landing page (2026-11)
+        'sections' => ['key' => 'landing_sections', 'group' => 'landing'],
+        'tools_strip' => ['key' => 'landing_tools_strip', 'group' => 'landing'],
+        'products' => ['key' => 'landing_products', 'group' => 'landing'],
+        'tools' => ['key' => 'landing_tools', 'group' => 'landing'],
+        'faq' => ['key' => 'landing_faq', 'group' => 'landing'],
+        'final_cta' => ['key' => 'landing_final_cta', 'group' => 'landing'],
+        'contact' => ['key' => 'site_contact', 'group' => 'contact'],
+    ];
+
+    /**
+     * Section landing page yang bisa disembunyikan, dengan labelnya di admin.
+     * Default semuanya tampil (lihat App\Support\LandingSections).
+     */
+    public const SECTION_TOGGLES = [
+        'tools_strip' => 'Strip Perangkat Kerja',
+        'map_types' => 'Jenis Peta',
+        'data_processing' => 'Pengolahan Data Spasial',
+        'about' => 'Tentang Kami',
+        'products' => 'Produk (section)',
+        'order_process' => 'Proses Pemesanan',
+        'team' => 'Tim',
+        'blog' => 'Artikel Terbaru',
+        'faq' => 'FAQ',
+        'final_cta' => 'CTA Akhir',
     ];
 
     public function mount(): void
@@ -60,6 +87,22 @@ class ManageLandingPage extends Page
         foreach ($this->settingsMap as $formKey => $setting) {
             $formData[$formKey] = SiteSetting::get($setting['key'], []);
         }
+
+        // Langkah pemesanan lama tersimpan sebagai string; sekarang tiap langkah
+        // punya judul + deskripsi, jadi string lama diubah ke bentuk baru.
+        if (! empty($formData['order_process']['steps']) && is_array($formData['order_process']['steps'])) {
+            $formData['order_process']['steps'] = array_map(
+                fn ($step) => is_array($step) ? $step : ['title' => '', 'description' => (string) $step],
+                $formData['order_process']['steps']
+            );
+        }
+
+        // Toggle section: yang belum pernah disimpan dianggap tampil.
+        foreach (array_keys(self::SECTION_TOGGLES) as $section) {
+            $formData['sections']['show_'.$section] ??= true;
+        }
+        $formData['sections']['show_products_menu'] ??= true;
+        $formData['tools']['enabled'] ??= true;
 
         $this->form->fill($formData);
     }
@@ -74,6 +117,27 @@ class ManageLandingPage extends Page
         return $schema->components([
             Tabs::make('Landing Page')
                 ->tabs([
+                    Tab::make('Tampilan Section')
+                        ->icon('heroicon-o-eye')
+                        ->schema([
+                            Section::make('Section yang ditampilkan')
+                                ->description('Matikan untuk menyembunyikan section dari halaman utama. Hero selalu tampil.')
+                                ->columns(2)
+                                ->schema(collect(self::SECTION_TOGGLES)
+                                    ->map(fn (string $label, string $key) => Toggle::make('sections.show_'.$key)
+                                        ->label($label)
+                                        ->default(true))
+                                    ->values()
+                                    ->all()),
+                            Section::make('Menu')
+                                ->schema([
+                                    Toggle::make('sections.show_products_menu')
+                                        ->label('Tampilkan link "Produk" di menu atas')
+                                        ->helperText('Link hanya muncul kalau ada produk aktif. Halaman /produk tetap bisa dibuka.')
+                                        ->default(true),
+                                ]),
+                        ]),
+
                     Tab::make('Hero')
                         ->icon('heroicon-o-photo')
                         ->schema([
@@ -91,6 +155,63 @@ class ManageLandingPage extends Page
                                 ->disk('public')
                                 ->directory('landing')
                                 ->helperText('Kosongkan untuk menggunakan gambar default (landing.jpg)'),
+                            Grid::make(2)->schema([
+                                TextInput::make('hero.tagline')
+                                    ->label('Baris oranye di bawah heading')
+                                    ->placeholder('untuk skripsi, proyek & izin usaha.')
+                                    ->helperText('Kosongkan untuk menyembunyikan.'),
+                                TextInput::make('hero.eyebrow')
+                                    ->label('Label kecil di atas judul')
+                                    ->placeholder('Jasa Pemetaan & GIS'),
+                                TextInput::make('hero.secondary_cta_text')
+                                    ->label('Teks tombol kedua (ke Jenis Peta)')
+                                    ->placeholder('Lihat jenis peta')
+                                    ->helperText('Kosongkan untuk menyembunyikan tombol kedua.'),
+                                Toggle::make('hero.parallax')
+                                    ->label('Efek parallax pada background')
+                                    ->default(true),
+                                TextInput::make('hero.background_opacity')
+                                    ->label('Kepekatan background (%)')
+                                    ->numeric()
+                                    ->minValue(5)
+                                    ->maxValue(60)
+                                    ->placeholder('22')
+                                    ->helperText('Background tampil monokrom & samar, menyatu dengan pola kontur.'),
+                            ]),
+                            Repeater::make('hero.facts')
+                                ->label('Fakta singkat (di bawah tombol)')
+                                ->schema([
+                                    TextInput::make('value')
+                                        ->label('Nilai')
+                                        ->required()
+                                        ->placeholder('18+'),
+                                    TextInput::make('label')
+                                        ->label('Keterangan')
+                                        ->required()
+                                        ->placeholder('jenis peta'),
+                                ])
+                                ->columns(2)
+                                ->maxItems(4)
+                                ->reorderable()
+                                ->defaultItems(0)
+                                ->itemLabel(fn (array $state): ?string => trim(($state['value'] ?? '').' '.($state['label'] ?? '')) ?: null),
+                        ]),
+
+                    Tab::make('Perangkat Kerja')
+                        ->icon('heroicon-o-wrench-screwdriver')
+                        ->schema([
+                            TextInput::make('tools_strip.label')
+                                ->label('Label')
+                                ->placeholder('Perangkat kerja kami'),
+                            Repeater::make('tools_strip.items')
+                                ->label('Daftar')
+                                ->simple(
+                                    TextInput::make('name')
+                                        ->label('Nama')
+                                        ->required(),
+                                )
+                                ->reorderable()
+                                ->defaultItems(0),
                         ]),
 
                     Tab::make('Fitur Unggulan')
@@ -244,14 +365,124 @@ class ManageLandingPage extends Page
                                 ->label('Teks Tombol CTA'),
                             Repeater::make('order_process.steps')
                                 ->label('Langkah-langkah')
-                                ->simple(
+                                ->schema([
+                                    TextInput::make('title')
+                                        ->label('Judul langkah (opsional)')
+                                        ->placeholder('Konsultasi'),
                                     Textarea::make('description')
                                         ->label('Deskripsi')
                                         ->required()
                                         ->rows(2),
+                                ])
+                                ->reorderable()
+                                ->collapsible()
+                                ->defaultItems(0)
+                                ->itemLabel(fn (array $state): ?string => ($state['title'] ?? null) ?: \Illuminate\Support\Str::limit($state['description'] ?? '', 50)),
+                        ]),
+
+                    Tab::make('Produk')
+                        ->icon('heroicon-o-cube')
+                        ->schema([
+                            TextInput::make('products.heading')
+                                ->label('Heading')
+                                ->placeholder('Aplikasi dari GeoMap'),
+                            Textarea::make('products.description')
+                                ->label('Deskripsi')
+                                ->rows(2),
+                            TextInput::make('products.cta_text')
+                                ->label('Teks tombol ke halaman /produk')
+                                ->placeholder('Semua produk'),
+                            TextInput::make('products.page_title')
+                                ->label('Judul halaman /produk')
+                                ->placeholder('Produk GeoMap'),
+                            Textarea::make('products.page_description')
+                                ->label('Deskripsi halaman /produk (juga meta description)')
+                                ->rows(2),
+                        ]),
+
+                    Tab::make('Tools')
+                        ->icon('heroicon-o-beaker')
+                        ->schema([
+                            Toggle::make('tools.enabled')
+                                ->label('Tampilkan menu "Tools" (mode segera hadir)')
+                                ->helperText('Saat diklik, menu Tools membuka modal "segera hadir".')
+                                ->default(true),
+                            TextInput::make('tools.menu_label')
+                                ->label('Label menu')
+                                ->placeholder('Tools'),
+                            TextInput::make('tools.badge')
+                                ->label('Badge di menu')
+                                ->placeholder('SEGERA'),
+                            TextInput::make('tools.stamp')
+                                ->label('Teks cap di modal')
+                                ->placeholder('SEDANG DISURVEI'),
+                            TextInput::make('tools.title')
+                                ->label('Judul modal')
+                                ->placeholder('Tools GeoMap segera hadir'),
+                            Textarea::make('tools.description')
+                                ->label('Deskripsi modal')
+                                ->rows(2),
+                            Repeater::make('tools.items')
+                                ->label('Daftar tools yang akan datang')
+                                ->simple(
+                                    TextInput::make('name')
+                                        ->label('Nama tool')
+                                        ->required(),
                                 )
                                 ->reorderable()
                                 ->defaultItems(0),
+                            TextInput::make('tools.cta_text')
+                                ->label('Teks tombol (ke WhatsApp)')
+                                ->placeholder('Kabari saya lewat WhatsApp'),
+                            TextInput::make('tools.cta_message')
+                                ->label('Pesan WhatsApp tombol')
+                                ->placeholder('Halo, kabari saya kalau Tools GeoMap sudah rilis'),
+                        ]),
+
+                    Tab::make('FAQ')
+                        ->icon('heroicon-o-question-mark-circle')
+                        ->schema([
+                            TextInput::make('faq.heading')
+                                ->label('Heading')
+                                ->placeholder('Sebelum memesan'),
+                            Repeater::make('faq.items')
+                                ->label('Pertanyaan')
+                                ->schema([
+                                    TextInput::make('question')
+                                        ->label('Pertanyaan')
+                                        ->required(),
+                                    Textarea::make('answer')
+                                        ->label('Jawaban')
+                                        ->required()
+                                        ->rows(3),
+                                ])
+                                ->reorderable()
+                                ->collapsible()
+                                ->defaultItems(0)
+                                ->itemLabel(fn (array $state): ?string => $state['question'] ?? 'Pertanyaan Baru'),
+                        ]),
+
+                    Tab::make('CTA Akhir')
+                        ->icon('heroicon-o-megaphone')
+                        ->schema([
+                            TextInput::make('final_cta.heading')
+                                ->label('Heading')
+                                ->placeholder('Punya wilayah yang perlu dipetakan?'),
+                            TextInput::make('final_cta.cta_text')
+                                ->label('Teks tombol')
+                                ->placeholder('Mulai konsultasi gratis'),
+                        ]),
+
+                    Tab::make('Kontak')
+                        ->icon('heroicon-o-phone')
+                        ->schema([
+                            TextInput::make('contact.whatsapp_number')
+                                ->label('Nomor WhatsApp')
+                                ->placeholder(config('site.whatsapp_number'))
+                                ->helperText('Format internasional, misal +6285... Kosongkan untuk memakai nilai .env (WHATSAPP_NUMBER).'),
+                            TextInput::make('contact.whatsapp_message')
+                                ->label('Pesan awal WhatsApp')
+                                ->placeholder(config('site.whatsapp_message')),
                         ]),
 
                     Tab::make('SEO')
