@@ -52,6 +52,14 @@
   + field-photo gallery (`landing_about.gallery[]`: image/caption/place, admin → Tentang Kami).
   Carousel = CSS scroll-snap + `initGallery()` in `landing.js`; click opens a native
   `<dialog>` lightbox. Empty gallery falls back to `about.image` + bundled photos.
+- **Services** (`GET /layanan`, `guest.services`): `App\Models\ServiceType` (general type, e.g.
+  Pembuatan Peta) → `App\Models\Service` (price_type `fixed` / `range` / `quote`, unit, duration,
+  features, deliverables, featured/badge, `show_price`). Admin group **Layanan** (Layanan, Tipe
+  Layanan); page texts in Landing Page → "Halaman Layanan". `Service::catalog()` groups active
+  services by active type (untyped → "Layanan lainnya"); `Service::hasPublic()` drives the nav
+  "Layanan" link, which replaces the Jenis Peta / Pengolahan Data anchors when services exist
+  (toggle `landing_sections.show_services_menu`). Starter data: `php artisan db:seed --class=ServiceSeeder`
+  (idempotent, no prices).
 - WhatsApp number/message: `App\Support\SiteContact` (admin → Landing Page → Kontak, fallback
   `config/site.php`).
 
@@ -75,7 +83,7 @@
 
 The site has existing search engine rankings. When modifying routes or views:
 
-- **Never change existing URL paths** (`/`, `/blog`, `/blog/{id}`; `/produk` added 2026-11)
+- **Never change existing URL paths** (`/`, `/blog`, `/blog/{id}`; `/produk` added 2026-11, `/layanan` 2026-12)
 - **Preserve all SEO meta tags** (title, description, robots, Open Graph, canonical)
 - **Keep the same route names** (`home`, `guest.blog`, `guest.blog.show`)
 - **Maintain heading hierarchy** and semantic HTML structure

@@ -20,6 +20,9 @@
     $toolsLabel = $tools['menu_label'] ?? 'Tools';
     $toolsBadge = $tools['badge'] ?? 'SEGERA';
     $showProductsMenu = ($sections['show_products_menu'] ?? true) && $products->isNotEmpty();
+    // Link "Layanan" (halaman katalog) menggantikan dua anchor landing kalau ada layanan aktif.
+    $hasServices = \App\Models\Service::hasPublic();
+    $showServicesMenu = ($sections['show_services_menu'] ?? true) && $hasServices;
     $onHome = $active === 'home';
     $anchor = fn (string $id) => $onHome ? '#'.$id : route('home').'#'.$id;
     $waUrl = \App\Support\SiteContact::whatsappUrl();
@@ -73,8 +76,12 @@
         <div class="wrap">
             <a class="logo" href="{{ route('home') }}" aria-label="GeoMap — beranda"><img src="{{ asset('logo-geomap.png') }}" alt="GeoMap" width="150" height="34"></a>
             <ul>
-                <li><a href="{{ $anchor('layanan') }}">{{ $mapTypesHeading }}</a></li>
-                <li><a href="{{ $anchor('olah-data') }}">Pengolahan Data</a></li>
+                @if ($showServicesMenu)
+                    <li><a href="{{ route('guest.services') }}" @if($active === 'services') aria-current="page" @endif>Layanan</a></li>
+                @else
+                    <li><a href="{{ $anchor('layanan') }}">{{ $mapTypesHeading }}</a></li>
+                    <li><a href="{{ $anchor('olah-data') }}">Pengolahan Data</a></li>
+                @endif
                 @if ($showProductsMenu)
                     <li><a href="{{ route('guest.products') }}" @if($active === 'products') aria-current="page" @endif>Produk</a></li>
                 @endif
@@ -96,6 +103,9 @@
         </div>
         <ul>
             <li><a href="{{ route('home') }}">Beranda <span class="mono">→</span></a></li>
+            @if ($showServicesMenu)
+                <li><a href="{{ route('guest.services') }}">Layanan <span class="mono">→</span></a></li>
+            @endif
             <li><a href="{{ $anchor('layanan') }}">{{ $mapTypesHeading }} <span class="mono">→</span></a></li>
             <li><a href="{{ $anchor('olah-data') }}">Pengolahan Data <span class="mono">→</span></a></li>
             @if ($showProductsMenu)
@@ -127,6 +137,9 @@
                 <div>
                     <h2>Layanan</h2>
                     <ul>
+                        @if ($hasServices)
+                            <li><a href="{{ route('guest.services') }}">Semua layanan & harga</a></li>
+                        @endif
                         <li><a href="{{ $anchor('layanan') }}">{{ $mapTypesHeading }}</a></li>
                         <li><a href="{{ $anchor('olah-data') }}">Pengolahan Data</a></li>
                         <li><a href="{{ $anchor('pemesanan') }}">Cara Pemesanan</a></li>

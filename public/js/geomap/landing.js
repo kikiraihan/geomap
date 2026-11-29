@@ -6,6 +6,7 @@
    4. Modal Tools "segera hadir"
    5. /blog: peta indeks, pratinjau gambar, filter judul
    6. Galeri foto lapangan (carousel + lightbox)
+   7. /layanan: chip tipe aktif saat scroll
    ============================================================= */
 (function () {
     'use strict';
@@ -292,12 +293,32 @@
         if (total < 2) { lb.querySelector('[data-lb-prev]').hidden = true; lb.querySelector('[data-lb-next]').hidden = true; }
     }
 
+    // ---------- 7. /layanan: tandai tipe yang sedang dibaca di bilah chip ----------
+    function initServiceNav() {
+        var bar = document.querySelector('[data-svc-chips]');
+        if (!bar || !('IntersectionObserver' in window)) return;
+        var chips = bar.querySelectorAll('[data-chip]');
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                var id = e.target.getAttribute('data-svc-group');
+                chips.forEach(function (c) {
+                    var on = c.getAttribute('data-chip') === id;
+                    c.classList.toggle('on', on);
+                    if (on) c.parentNode.scrollTo({ left: c.offsetLeft - 16, behavior: reduceMotion ? 'auto' : 'smooth' });
+                });
+            });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        document.querySelectorAll('[data-svc-group]').forEach(function (s) { io.observe(s); });
+    }
+
     function init() {
         drawAll(true);
         initParallax();
         initUi();
         initBlogIndex();
         initGallery();
+        initServiceNav();
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
