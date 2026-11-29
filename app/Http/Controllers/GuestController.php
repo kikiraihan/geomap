@@ -15,6 +15,7 @@ class GuestController extends Controller
     public function home()
     {
         $latestBlogs = Blog::published()
+            ->select(['id', 'title', 'slug', 'gambar', 'updated_at'])
             ->orderBy('updated_at', 'DESC')
             ->take(3)
             ->get();
@@ -55,11 +56,17 @@ class GuestController extends Controller
      */
     public function blogList()
     {
+        // Isi artikel (`text`) tidak dimuat — cukup panjangnya untuk perkiraan waktu baca.
         $blog = Blog::published()
+            ->select(['id', 'title', 'slug', 'gambar', 'meta_description', 'created_at', 'updated_at'])
+            ->selectRaw('LENGTH(text) as text_length')
             ->orderBy('updated_at', 'DESC')
             ->paginate(12);
 
-        return view('guest.blog-list', compact('blog'));
+        $settings = $this->publicSettings();
+        $products = Product::forSite();
+
+        return view('guest.blog-list', compact('blog', 'settings', 'products'));
     }
 
     /**

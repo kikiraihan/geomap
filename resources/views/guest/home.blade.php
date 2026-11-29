@@ -331,14 +331,14 @@
                 <div class="blog">
                     @php $first = $latestBlogs->first(); @endphp
                     <a class="post-big" href="{{ route('guest.blog.show', ['id' => $first->id]) }}">
-                        <div class="ph"><img src="{{ $first->gambar_url }}" alt="{{ $first->title }}" loading="lazy"></div>
+                        <div class="ph"><img src="{{ $first->thumb_url }}" alt="{{ $first->title }}" loading="lazy"></div>
                         <span class="meta mono">{{ $first->updated_at->locale('id')->diffForHumans() }}</span>
                         <h3>{{ $first->title }}</h3>
                     </a>
                     <div class="post-list">
                         @foreach ($latestBlogs->skip(1) as $post)
                             <a href="{{ route('guest.blog.show', ['id' => $post->id]) }}">
-                                <div class="ph"><img src="{{ $post->gambar_url }}" alt="{{ $post->title }}" loading="lazy"></div>
+                                <div class="ph"><img src="{{ $post->thumb_url }}" alt="{{ $post->title }}" loading="lazy"></div>
                                 <div>
                                     <span class="meta mono">{{ $post->updated_at->locale('id')->diffForHumans() }}</span>
                                     <h3>{{ $post->title }}</h3>

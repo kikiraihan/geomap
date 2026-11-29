@@ -81,7 +81,7 @@
                 @if ($toolsEnabled)
                     <li><button type="button" data-open-tools aria-haspopup="dialog">{{ $toolsLabel }}@if(filled($toolsBadge))<span class="badge">{{ $toolsBadge }}</span>@endif</button></li>
                 @endif
-                <li><a href="{{ route('guest.blog') }}">Blog</a></li>
+                <li><a href="{{ route('guest.blog') }}" @if($active === 'blog') aria-current="page" @endif>Blog</a></li>
             </ul>
             <a class="btn btn-ink" href="{{ $waUrl }}" target="_blank" rel="noopener">Konsultasi via WhatsApp</a>
             <button type="button" class="burger" data-open-menu aria-label="Buka menu" aria-controls="gm-mnav"><span></span></button>

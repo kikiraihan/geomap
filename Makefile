@@ -25,6 +25,8 @@ deploy-run:
 	docker compose exec -T app php artisan view:clear
 	docker compose exec -T app php artisan cache:clear
 	docker compose exec -T app php artisan migrate --force
+	# Thumbnail gambar blog yang belum ada (yang sudah ada dilewati, cepat).
+	-docker compose exec -T app php artisan blog:thumbnails
 	# storage:link gagal kalau link sudah ada — itu bukan error deploy.
 	-docker compose exec -T app php artisan storage:link
 	docker compose exec -T app php artisan config:cache
