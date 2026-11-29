@@ -39,6 +39,9 @@ return new class extends Migration
             $table->string('duration', 100)->nullable();          // estimasi pengerjaan
             $table->json('features')->nullable();                 // list string
             $table->json('deliverables')->nullable();             // list string: JPG, PDF, SHP ...
+            $table->json('specs')->nullable();                    // [{label, value}] mis. Skala, Sistem koordinat
+            $table->unsignedBigInteger('cost')->nullable();       // biaya modal per pesanan (internal, admin saja)
+            $table->unsignedTinyInteger('margin_pct')->nullable(); // target margin % (internal, admin saja)
             $table->string('whatsapp_message')->nullable();       // pesan WA khusus (opsional)
             $table->boolean('show_price')->default(true);
             $table->boolean('is_featured')->default(false);

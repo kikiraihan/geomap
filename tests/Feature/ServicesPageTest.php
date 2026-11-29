@@ -61,4 +61,21 @@ class ServicesPageTest extends TestCase
         $this->assertSame(11, Service::count());
         $this->get(route('guest.services'))->assertOk()->assertSee('Peta Penelitian (Skripsi/Tesis)')->assertSee('Paling dicari');
     }
+
+    public function test_specs_are_public_but_internal_cost_is_not(): void
+    {
+        $s = Service::create([
+            'name' => 'Peta Kontur', 'price_type' => 'fixed', 'price' => 200000,
+            'specs' => [['label' => 'Skala', 'value' => '1 : 25.000']],
+            'cost' => 123457, 'margin_pct' => 40,
+        ]);
+
+        $this->assertSame(205762, $s->suggested_price);
+        $this->assertSame(38.3, $s->actual_margin_pct);
+        $this->assertArrayNotHasKey('cost', $s->toArray());
+
+        $this->get(route('guest.services'))->assertOk()
+            ->assertSee('Skala')->assertSee('1 : 25.000')
+            ->assertDontSee('123457')->assertDontSee('123.457');
+    }
 }

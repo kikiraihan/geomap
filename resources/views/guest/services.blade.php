@@ -105,6 +105,11 @@
                                         @if ($service->duration)
                                             <div><dt class="mono">Estimasi</dt><dd>{{ $service->duration }}</dd></div>
                                         @endif
+                                        @foreach ($service->specs ?? [] as $spec)
+                                            @if (filled($spec['label'] ?? null) && filled($spec['value'] ?? null))
+                                                <div><dt class="mono">{{ $spec['label'] }}</dt><dd>{{ $spec['value'] }}</dd></div>
+                                            @endif
+                                        @endforeach
                                         @if (! empty($service->deliverables))
                                             <div>
                                                 <dt class="mono">File diterima</dt>

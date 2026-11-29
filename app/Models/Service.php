@@ -26,13 +26,19 @@ class Service extends Model
     protected $fillable = [
         'service_type_id', 'name', 'slug', 'tagline', 'description',
         'price_type', 'price', 'price_min', 'price_max', 'price_unit', 'duration',
-        'features', 'deliverables', 'whatsapp_message',
+        'features', 'deliverables', 'specs', 'cost', 'margin_pct', 'whatsapp_message',
         'show_price', 'is_featured', 'badge_label', 'is_active', 'sort_order',
     ];
+
+    /** Biaya & margin internal tidak boleh ikut terserialisasi ke luar admin. */
+    protected $hidden = ['cost', 'margin_pct'];
 
     protected $casts = [
         'features' => 'array',
         'deliverables' => 'array',
+        'specs' => 'array',
+        'cost' => 'integer',
+        'margin_pct' => 'integer',
         'price' => 'integer',
         'price_min' => 'integer',
         'price_max' => 'integer',
@@ -110,6 +116,33 @@ class Service extends Model
                 : ($this->price_min ? 'Mulai '.self::rupiah($this->price_min) : null),
             default => null,
         };
+    }
+
+    /**
+     * Saran harga jual dari biaya modal + target margin (internal, admin saja):
+     * harga = biaya ÷ (1 − margin%).
+     */
+    public function getSuggestedPriceAttribute(): ?int
+    {
+        if (! $this->cost || $this->margin_pct === null || $this->margin_pct >= 100) {
+            return null;
+        }
+
+        return (int) round($this->cost / (1 - $this->margin_pct / 100));
+    }
+
+    /**
+     * Margin aktual dari harga yang dipasang (fixed, atau batas bawah kisaran) — internal.
+     */
+    public function getActualMarginPctAttribute(): ?float
+    {
+        $price = $this->price_type === 'fixed' ? $this->price : ($this->price_type === 'range' ? $this->price_min : null);
+
+        if (! $this->cost || ! $price) {
+            return null;
+        }
+
+        return round((1 - $this->cost / $price) * 100, 1);
     }
 
     public function getWhatsappUrlAttribute(): string
