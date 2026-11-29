@@ -188,7 +188,11 @@
                         </div>
                         <div class="legend-foot mono">
                             <span>Total {{ count($mapItems) }} jenis peta{{ $mapHasOthers ? ' · & lain-lain sesuai pesanan' : '' }}</span>
-                            <a href="{{ \App\Support\SiteContact::whatsappUrl('Halo, saya ingin bertanya tentang jenis peta lain') }}" target="_blank" rel="noopener">Tanya jenis peta lain →</a>
+                            @if (\App\Models\Service::hasPublic())
+                                <a href="{{ route('guest.services') }}">Lihat katalog layanan & harga →</a>
+                            @else
+                                <a href="{{ \App\Support\SiteContact::whatsappUrl('Halo, saya ingin bertanya tentang jenis peta lain') }}" target="_blank" rel="noopener">Tanya jenis peta lain →</a>
+                            @endif
                         </div>
                     </div>
                 </div>

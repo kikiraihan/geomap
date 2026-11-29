@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use App\Models\Product;
+use App\Models\Service;
 use App\Models\SiteSetting;
 use Illuminate\Support\Str;
 
@@ -26,6 +27,18 @@ class GuestController extends Controller
         $products = Product::forSite();
 
         return view('guest.home', compact('latestBlogs', 'settings', 'products'));
+    }
+
+    /**
+     * Halaman katalog layanan: dikelompokkan per tipe layanan.
+     */
+    public function services()
+    {
+        $settings = $this->publicSettings();
+        $products = Product::forSite();
+        $catalog = Service::catalog();
+
+        return view('guest.services', compact('settings', 'products', 'catalog'));
     }
 
     /**

@@ -57,6 +57,7 @@ class ManageLandingPage extends Page
         'sections' => ['key' => 'landing_sections', 'group' => 'landing'],
         'tools_strip' => ['key' => 'landing_tools_strip', 'group' => 'landing'],
         'products' => ['key' => 'landing_products', 'group' => 'landing'],
+        'services_page' => ['key' => 'landing_services_page', 'group' => 'landing'],
         'tools' => ['key' => 'landing_tools', 'group' => 'landing'],
         'faq' => ['key' => 'landing_faq', 'group' => 'landing'],
         'final_cta' => ['key' => 'landing_final_cta', 'group' => 'landing'],
@@ -102,6 +103,7 @@ class ManageLandingPage extends Page
             $formData['sections']['show_'.$section] ??= true;
         }
         $formData['sections']['show_products_menu'] ??= true;
+        $formData['sections']['show_services_menu'] ??= true;
         $formData['tools']['enabled'] ??= true;
 
         $this->form->fill($formData);
@@ -131,6 +133,10 @@ class ManageLandingPage extends Page
                                     ->all()),
                             Section::make('Menu')
                                 ->schema([
+                                    Toggle::make('sections.show_services_menu')
+                                        ->label('Tampilkan link "Layanan" di menu atas')
+                                        ->helperText('Menggantikan link Jenis Peta & Pengolahan Data. Hanya muncul kalau ada layanan aktif.')
+                                        ->default(true),
                                     Toggle::make('sections.show_products_menu')
                                         ->label('Tampilkan link "Produk" di menu atas')
                                         ->helperText('Link hanya muncul kalau ada produk aktif. Halaman /produk tetap bisa dibuka.')
@@ -432,6 +438,24 @@ class ManageLandingPage extends Page
                             Textarea::make('products.page_description')
                                 ->label('Deskripsi halaman /produk (juga meta description)')
                                 ->rows(2),
+                        ]),
+
+                    Tab::make('Halaman Layanan')
+                        ->icon('heroicon-o-briefcase')
+                        ->schema([
+                            TextInput::make('services_page.title')
+                                ->label('Judul halaman /layanan (juga meta title)')
+                                ->placeholder('Layanan Pemetaan & Analisis Spasial'),
+                            Textarea::make('services_page.description')
+                                ->label('Deskripsi (juga meta description)')
+                                ->rows(2),
+                            Textarea::make('services_page.price_note')
+                                ->label('Catatan harga (di bawah daftar)')
+                                ->rows(2)
+                                ->placeholder('Harga final tergantung luas wilayah, ketersediaan data, dan tingkat kesulitan.'),
+                            TextInput::make('services_page.cta_text')
+                                ->label('Teks tombol konsultasi')
+                                ->placeholder('Konsultasi gratis via WhatsApp'),
                         ]),
 
                     Tab::make('Tools')
