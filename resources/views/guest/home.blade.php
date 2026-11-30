@@ -19,6 +19,7 @@
     $productSection = $settings['landing_products'] ?? [];
     $faq = $settings['landing_faq'] ?? [];
     $finalCta = $settings['landing_final_cta'] ?? [];
+    $clientsSection = $settings['landing_clients'] ?? [];
 
     $show = fn (string $key) => (bool) ($sections['show_'.$key] ?? true);
     $text = fn ($item, string $field = 'name') => is_array($item) ? ($item[$field] ?? '') : (string) $item;
@@ -47,6 +48,21 @@
         ['value' => '∞', 'label' => 'revisi sampai sesuai'],
         ['value' => 'SHP', 'label' => 'siap untuk OSS'],
     ];
+
+    // ---- Klien ("Dipercaya oleh", admin → Landing Page → Klien) ----
+    $clientItems = collect($clientsSection['items'] ?? [])
+        ->filter(fn ($c) => is_array($c) && filled($c['name'] ?? null))
+        ->map(fn ($c) => [
+            'name' => $c['name'],
+            'url' => filled($c['url'] ?? null) ? $c['url'] : null,
+            'logo' => filled($c['logo'] ?? null) ? Storage::disk('public')->url($c['logo']) : null,
+            'initials' => collect(preg_split('/\s+/', trim(preg_replace('/^(PT|CV|UD)\.?\s+/i', '', $c['name']))))
+                ->filter()->take(3)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode(''),
+        ])->values();
+    $clientsLabel = array_key_exists('label', $clientsSection) ? $clientsSection['label'] : 'Klien & Mitra';
+    $clientsHeading = array_key_exists('heading', $clientsSection) ? $clientsSection['heading'] : 'Dipercaya oleh';
+    $clientsDescription = array_key_exists('description', $clientsSection) ? $clientsSection['description'] : 'Instansi, perusahaan, dan kampus yang sudah memakai peta dari GeoMap.';
+    $clientsGrayscale = (bool) ($clientsSection['grayscale'] ?? true);
 
     // ---- Lainnya ----
     $stripItems = $toolsStrip['items'] ?? ['ArcGIS', 'QGIS', 'Drone Fotogrametri', 'Citra Satelit', 'SHP · KML · GeoJSON'];
@@ -163,6 +179,36 @@
                 </ul>
             </div>
         </div>
+    @endif
+
+    {{-- ================= KLIEN (Dipercaya oleh) ================= --}}
+    @if ($show('clients') && $clientItems->isNotEmpty())
+        <section class="sec clients" id="klien" aria-labelledby="h-klien">
+            <div class="wrap">
+                <div class="sec-head">
+                    <span class="mono">§ {{ $nextNo() }}@if(filled($clientsLabel)) — {{ $clientsLabel }}@endif</span>
+                    <h2 class="h-l" id="h-klien">{{ filled($clientsHeading) ? $clientsHeading : 'Dipercaya oleh' }}</h2>
+                    @if (filled($clientsDescription))<p>{{ $clientsDescription }}</p>@endif
+                </div>
+                <ul class="client-grid{{ $clientsGrayscale ? ' is-mono' : '' }}">
+                    @foreach ($clientItems as $i => $client)
+                        <li>
+                            @if ($client['url'])<a class="client" href="{{ $client['url'] }}" target="_blank" rel="noopener nofollow">@else<div class="client">@endif
+                                <span class="n mono">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                                <span class="lg-box">
+                                    @if ($client['logo'])
+                                        <img src="{{ $client['logo'] }}" alt="Logo {{ $client['name'] }}" loading="lazy">
+                                    @else
+                                        <span class="ini" aria-hidden="true">{{ $client['initials'] }}</span>
+                                    @endif
+                                </span>
+                                <span class="nm">{{ $client['name'] }}</span>
+                            @if ($client['url'])</a>@else</div>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
     @endif
 
     {{-- ================= JENIS PETA (legenda) ================= --}}

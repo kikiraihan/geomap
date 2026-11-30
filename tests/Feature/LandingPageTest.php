@@ -118,4 +118,38 @@ class LandingPageTest extends TestCase
             ->assertSee('Bab satu', false)->assertSee('data-lightbox', false)
             ->assertDontSee('images/tim/all.jpg', false);
     }
+
+    public function test_clients_section_is_hidden_without_clients(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('id="klien"', false);
+    }
+
+    public function test_clients_section_renders_configured_clients(): void
+    {
+        SiteSetting::set('landing_clients', [
+            'heading' => 'Dipercaya oleh instansi',
+            'description' => '',
+            'items' => [
+                ['name' => 'PT Bumi Raya Sejahtera', 'url' => 'https://example.com', 'logo' => null],
+                ['name' => 'Dinas Tata Ruang', 'url' => null, 'logo' => null],
+            ],
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="klien"', false)
+            ->assertSee('Dipercaya oleh instansi')
+            ->assertSee('PT Bumi Raya Sejahtera')
+            ->assertSee('href="https://example.com"', false)
+            ->assertSee('>BRS<', false)
+            ->assertSee('Dinas Tata Ruang');
+    }
+
+    public function test_clients_section_can_be_switched_off(): void
+    {
+        SiteSetting::set('landing_clients', ['items' => [['name' => 'Dinas Tata Ruang']]]);
+        SiteSetting::set('landing_sections', ['show_clients' => false]);
+
+        $this->get('/')->assertOk()->assertDontSee('id="klien"', false)->assertDontSee('Dinas Tata Ruang');
+    }
 }
