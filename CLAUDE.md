@@ -60,6 +60,10 @@
   "Layanan" link, which replaces the Jenis Peta / Pengolahan Data anchors when services exist
   (toggle `landing_sections.show_services_menu`). Starter data: `php artisan db:seed --class=ServiceSeeder`
   (idempotent, no prices).
+- **Clients** ("Dipercaya oleh", `#klien`, right after the tools strip): admin → Landing Page →
+  tab **Klien** (`landing_clients`: label, heading, description, `grayscale`, `items[]` name/url/logo
+  on the `public` disk under `landing/clients`). Hidden while there are no items or when
+  `landing_sections.show_clients` is off; a client without a logo shows its initials.
 - WhatsApp number/message: `App\Support\SiteContact` (admin → Landing Page → Kontak, fallback
   `config/site.php`).
 

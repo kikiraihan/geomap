@@ -61,6 +61,8 @@ class ManageLandingPage extends Page
         'tools' => ['key' => 'landing_tools', 'group' => 'landing'],
         'faq' => ['key' => 'landing_faq', 'group' => 'landing'],
         'final_cta' => ['key' => 'landing_final_cta', 'group' => 'landing'],
+        // Section "Dipercaya oleh" (logo klien & mitra), ditambahkan 2026-11
+        'clients' => ['key' => 'landing_clients', 'group' => 'landing'],
         'contact' => ['key' => 'site_contact', 'group' => 'contact'],
     ];
 
@@ -70,6 +72,7 @@ class ManageLandingPage extends Page
      */
     public const SECTION_TOGGLES = [
         'tools_strip' => 'Strip Perangkat Kerja',
+        'clients' => 'Klien (Dipercaya oleh)',
         'map_types' => 'Jenis Peta',
         'data_processing' => 'Pengolahan Data Spasial',
         'about' => 'Tentang Kami',
@@ -105,6 +108,7 @@ class ManageLandingPage extends Page
         $formData['sections']['show_products_menu'] ??= true;
         $formData['sections']['show_services_menu'] ??= true;
         $formData['tools']['enabled'] ??= true;
+        $formData['clients']['grayscale'] ??= true;
 
         $this->form->fill($formData);
     }
@@ -362,6 +366,56 @@ class ManageLandingPage extends Page
                             Textarea::make('blog.description')
                                 ->label('Deskripsi')
                                 ->rows(2),
+                        ]),
+
+                    Tab::make('Klien')
+                        ->icon('heroicon-o-building-office-2')
+                        ->schema([
+                            Section::make('Teks section')
+                                ->description('Section "Dipercaya oleh" tampil di bawah strip Perangkat Kerja, hanya kalau ada minimal satu klien. Field yang dikosongkan = disembunyikan.')
+                                ->columns(2)
+                                ->schema([
+                                    TextInput::make('clients.label')
+                                        ->label('Label kecil')
+                                        ->placeholder('Klien & Mitra'),
+                                    TextInput::make('clients.heading')
+                                        ->label('Heading')
+                                        ->placeholder('Dipercaya oleh'),
+                                    Textarea::make('clients.description')
+                                        ->label('Deskripsi')
+                                        ->placeholder('Instansi, perusahaan, dan kampus yang sudah memakai peta dari GeoMap.')
+                                        ->rows(2)
+                                        ->columnSpanFull(),
+                                    Toggle::make('clients.grayscale')
+                                        ->label('Logo hitam-putih (berwarna saat disorot)')
+                                        ->helperText('Matikan kalau logo harus selalu tampil berwarna.')
+                                        ->default(true),
+                                ]),
+                            Repeater::make('clients.items')
+                                ->label('Daftar klien')
+                                ->schema([
+                                    TextInput::make('name')
+                                        ->label('Nama')
+                                        ->required()
+                                        ->maxLength(120),
+                                    TextInput::make('url')
+                                        ->label('Link (opsional)')
+                                        ->url()
+                                        ->placeholder('https://…'),
+                                    FileUpload::make('logo')
+                                        ->label('Logo')
+                                        ->image()
+                                        ->disk('public')
+                                        ->directory('landing/clients')
+                                        ->maxSize(2048)
+                                        ->helperText('PNG/WebP transparan paling rapi. Kosongkan = tampil inisial nama.')
+                                        ->columnSpanFull(),
+                                ])
+                                ->columns(2)
+                                ->reorderable()
+                                ->collapsible()
+                                ->defaultItems(0)
+                                ->itemLabel(fn (array $state): ?string => $state['name'] ?? 'Klien baru'),
                         ]),
 
                     Tab::make('Tim')
