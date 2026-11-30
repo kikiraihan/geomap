@@ -209,6 +209,16 @@ a.card:hover{transform:translateY(-2px);box-shadow:6px 6px 0 var(--ink)}
 .mem:hover img{filter:none;transform:scale(1.02)}
 .mem .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .mem b{font-stretch:85%;font-size:20px}
+/* Layar kecil: kartu foto besar jadi daftar ringkas — foto kecil di kiri, nama & jabatan di kanan */
+@media (max-width:720px){
+  .team{grid-template-columns:1fr;gap:0;border-top:1.5px solid var(--ink)}
+  .mem{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .mem .ph{width:72px;height:72px}
+  .mem img{height:100%;aspect-ratio:auto}
+  .mem .row{flex-direction:column;align-items:flex-start;gap:4px;padding:0;border-bottom:0;min-width:0}
+  .mem b{font-size:19px;line-height:1.15}
+  .mem .row .mono{color:var(--ink-2);line-height:1.4}
+}
 
 /* Blog */
 .blog{display:grid;grid-template-columns:1.3fr 1fr;gap:40px}
