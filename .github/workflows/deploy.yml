@@ -1,7 +1,7 @@
 name: GeoMap CI/CD — Production
 
 # Judul tiap run di tab Actions: branch + pemicu (push / manual) + siapa.
-run-name: "Deploy ${{ github.ref_name }} ke geomap.web.id (${{ github.event_name == 'workflow_dispatch' && 'manual' || 'push' }} oleh @${{ github.actor }})"
+run-name: "Deploy ${{ github.ref_name }} ke geomap.id (${{ github.event_name == 'workflow_dispatch' && 'manual' || 'push' }} oleh @${{ github.actor }})"
 
 # Setiap push ke `main` menjalankan test dulu; deploy ke server hanya jalan
 # kalau test hijau. Bisa juga dijalankan manual dari tab Actions.
@@ -53,10 +53,10 @@ jobs:
         run: php artisan test
 
   deploy:
-    name: Deploy · geomap.web.id
+    name: Deploy · geomap.id
     environment:
       name: production
-      url: https://geomap.web.id
+      url: https://geomap.id
     needs: tests
     runs-on: ubuntu-latest
 
