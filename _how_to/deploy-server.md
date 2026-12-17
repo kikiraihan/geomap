@@ -346,6 +346,17 @@ cat ~/.ssh/geomap_deploy
 
 ---
 
+## 10. Keamanan & update infrastruktur (revisi 2026-12)
+
+`make deploy` tidak menarik image baru dan tidak me-rebuild image PHP. Setelah revisi
+2026-12 (Dockerfile + `.docker/php/php.ini` + `nginx:stable-alpine`), jalankan sekali
+`make update-images && make deploy-run`, lalu berkala. Cek versi dengan `make versions`,
+CVE dependensi PHP dengan `make audit`. Checklist lengkap nginx host, OS, Docker engine,
+cek webshell, firewall — plus prompt siap tempel untuk asisten AI di server — ada di
+[`server-security-prompt.md`](server-security-prompt.md).
+
+---
+
 ## Perintah Maintenance
 
 ### Restart semua services

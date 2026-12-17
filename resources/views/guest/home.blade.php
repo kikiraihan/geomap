@@ -190,23 +190,38 @@
                     <h2 class="h-l" id="h-klien">{{ filled($clientsHeading) ? $clientsHeading : 'Dipercaya oleh' }}</h2>
                     @if (filled($clientsDescription))<p>{{ $clientsDescription }}</p>@endif
                 </div>
-                <ul class="client-grid{{ $clientsGrayscale ? ' is-mono' : '' }}">
-                    @foreach ($clientItems as $i => $client)
-                        <li>
-                            @if ($client['url'])<a class="client" href="{{ $client['url'] }}" target="_blank" rel="noopener nofollow">@else<div class="client">@endif
-                                <span class="n mono">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                                <span class="lg-box">
-                                    @if ($client['logo'])
-                                        <img src="{{ $client['logo'] }}" alt="Logo {{ $client['name'] }}" loading="lazy">
-                                    @else
-                                        <span class="ini" aria-hidden="true">{{ $client['initials'] }}</span>
-                                    @endif
-                                </span>
-                                <span class="nm">{{ $client['name'] }}</span>
-                            @if ($client['url'])</a>@else</div>@endif
-                        </li>
-                    @endforeach
-                </ul>
+                {{-- Revisi 2026-12: logo kecil + berjalan seperti ticker berita (hotline).
+                     Daftar dirender dua kali supaya loop CSS mulus; salinan kedua aria-hidden. --}}
+                <div class="client-ticker{{ $clientsGrayscale ? ' is-mono' : '' }}" style="--dur: {{ max(24, $clientItems->count() * (int) ceil(8 / max(1, $clientItems->count())) * 4) }}s">
+                    <span class="client-ticker-label mono" aria-hidden="true"><i></i>{{ filled($clientsLabel) ? $clientsLabel : 'Klien' }}</span>
+                    <div class="client-ticker-viewport">
+                        <div class="client-track">
+                            {{-- Klien sedikit → daftar diulang supaya satu baris selalu lebih lebar dari layar. --}}
+                            @php $tickerReps = max(1, (int) ceil(8 / max(1, $clientItems->count()))); @endphp
+                            @foreach ([false, true] as $isCopy)
+                                <ul class="client-row" @if($isCopy) aria-hidden="true" @endif>
+                                    @foreach (range(1, $tickerReps) as $rep)
+                                    @foreach ($clientItems as $i => $client)
+                                        @php $dup = $isCopy || $rep > 1; @endphp
+                                        <li @if($dup && ! $isCopy) aria-hidden="true" @endif>
+                                            @if ($client['url'])<a class="client" href="{{ $client['url'] }}" target="_blank" rel="noopener nofollow" @if($dup) tabindex="-1" @endif>@else<div class="client">@endif
+                                                <span class="lg-box">
+                                                    @if ($client['logo'])
+                                                        <img src="{{ $client['logo'] }}" alt="{{ $dup ? '' : 'Logo '.$client['name'] }}" loading="lazy">
+                                                    @else
+                                                        <span class="ini" aria-hidden="true">{{ $client['initials'] }}</span>
+                                                    @endif
+                                                </span>
+                                                <span class="nm">{{ $client['name'] }}</span>
+                                            @if ($client['url'])</a>@else</div>@endif
+                                        </li>
+                                    @endforeach
+                                    @endforeach
+                                </ul>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     @endif

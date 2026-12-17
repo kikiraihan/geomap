@@ -17,6 +17,14 @@ Route::get('/', [GuestController::class, 'home'])->name('home');
 // Katalog layanan (baru — isi dari admin → Layanan)
 Route::get('/layanan', [GuestController::class, 'services'])->name('guest.services');
 
+// Detail satu layanan — halaman artikel ala blog (revisi 2026-12)
+Route::get('/layanan/{slug}', [GuestController::class, 'serviceShow'])
+    ->where('slug', '[A-Za-z0-9\-]+')
+    ->name('guest.services.show');
+
+// Landing khusus layanan pemetaan drone (revisi 2026-12, isi: admin → Landing Page → Halaman Drone)
+Route::get('/pemetaan-drone', [GuestController::class, 'drone'])->name('guest.drone');
+
 // Produk / aplikasi GeoMap (baru — isi dari admin → Produk)
 Route::get('/produk', [GuestController::class, 'products'])->name('guest.products');
 

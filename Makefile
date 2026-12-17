@@ -51,6 +51,29 @@ rebuild:
 	@$(MAKE) --no-print-directory wait-app
 	docker compose restart nginx
 
+# Revisi 2026-12: perbarui image (nginx, postgres, PHP base) ke patch keamanan terbaru.
+# `deploy` biasa TIDAK menarik image baru, jadi jalankan ini berkala (mis. sebulan sekali)
+# atau setelah ada pengumuman CVE nginx/PHP/PostgreSQL.
+update-images:
+	docker compose pull nginx pgsql
+	docker compose build --pull app
+	docker compose up -d
+	@$(MAKE) --no-print-directory wait-app
+	docker compose restart nginx
+	@$(MAKE) --no-print-directory versions
+
+# Tampilkan versi komponen yang sedang jalan (untuk dicek terhadap CVE).
+versions:
+	@docker compose exec -T nginx nginx -v 2>&1
+	@docker compose exec -T app php -v | head -1
+	@docker compose exec -T pgsql postgres --version
+	@docker compose exec -T app php artisan --version
+	@docker compose exec -T app composer show filament/filament livewire/livewire 2>/dev/null | grep -E '^(name|versions)'
+
+# Audit dependensi PHP terhadap database advisory (CVE).
+audit:
+	docker compose exec -T app composer audit --locked
+
 up:
 	docker compose up -d
 
@@ -111,4 +134,4 @@ bash:
 psql:
 	docker compose exec pgsql psql -U postgres geomap
 
-.PHONY: deploy deploy-run wait-app rebuild up down build restart logs install migrate seed cache cache-clear artisan test backup bash psql
+.PHONY: deploy deploy-run wait-app rebuild update-images versions audit up down build restart logs install migrate seed cache cache-clear artisan test backup bash psql

@@ -7,6 +7,7 @@
    5. /blog: peta indeks, pratinjau gambar, filter judul
    6. Galeri foto lapangan (carousel + lightbox)
    7. /layanan: chip tipe aktif saat scroll
+   8. Tombol "salin link" (detail layanan) — revisi 2026-12
    ============================================================= */
 (function () {
     'use strict';
@@ -312,6 +313,21 @@
         document.querySelectorAll('[data-svc-group]').forEach(function (s) { io.observe(s); });
     }
 
+    // ---------- 8. Salin link halaman ----------
+    function initCopyLink() {
+        document.querySelectorAll('[data-copy-link]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(window.location.href).then(function () {
+                    var tip = btn.querySelector('[data-copied]');
+                    if (!tip) return;
+                    tip.hidden = false;
+                    setTimeout(function () { tip.hidden = true; }, 1800);
+                });
+            });
+        });
+    }
+
     function init() {
         drawAll(true);
         initParallax();
@@ -319,6 +335,7 @@
         initBlogIndex();
         initGallery();
         initServiceNav();
+        initCopyLink();
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

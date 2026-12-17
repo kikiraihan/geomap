@@ -22,7 +22,9 @@ services:
       start_period: 30s
 
   nginx:
-    image: nginx:alpine
+    # Revisi 2026-12: cabang "stable" resmi nginx (bukan mainline `alpine`); patch
+    # keamanan masuk lewat `make update-images` (pull). Cek versi: docker compose exec nginx nginx -v
+    image: nginx:stable-alpine
     container_name: geomap-nginx
     restart: unless-stopped
     ports:
@@ -37,6 +39,8 @@ services:
       - app
 
   pgsql:
+    # Tetap varian Debian (jangan ganti ke -alpine: beda libc → collation/index bisa rusak).
+    # Minor 17.x terbaru ikut terpasang lewat `make update-images`.
     image: postgres:17
     container_name: geomap-pgsql
     restart: unless-stopped

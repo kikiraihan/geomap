@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\Services\Schemas;
 
 use App\Enums\FontAwesomeIcon;
+use App\Filament\RichEditor\RichEditorPreset;
 use App\Models\Service;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -51,6 +54,33 @@ class ServiceForm
                             ->label('Deskripsi')
                             ->rows(4),
                     ]),
+
+                // Revisi 2026-12: halaman detail /layanan/{slug} ala artikel blog
+                Section::make('Halaman Detail (artikel layanan)')
+                    ->description('Tampil di /layanan/{slug}. Tulis penjelasan lengkap: contoh pekerjaan untuk klien, alur, rincian harga, syarat data, dsb. Daftar /layanan cukup menampilkan ringkasan.')
+                    ->schema([
+                        FileUpload::make('image')
+                            ->label('Gambar sampul')
+                            ->helperText('Tampil di kartu daftar layanan dan di atas artikel. Rasio 16:9, maks 3 MB.')
+                            ->image()
+                            ->disk('public')
+                            ->directory('services')
+                            ->maxSize(3072)
+                            ->imageResizeMode('cover')
+                            ->imageCropAspectRatio('16:9')
+                            ->imageResizeTargetWidth('1280')
+                            ->imageResizeTargetHeight('720'),
+                        Textarea::make('meta_description')
+                            ->label('Ringkasan / meta description (SEO)')
+                            ->helperText('Kosong = memakai tagline/deskripsi.')
+                            ->rows(2)
+                            ->maxLength(300),
+                        RichEditorPreset::configure(RichEditor::make('content'))
+                            ->label('Artikel layanan')
+                            ->helperText('Kosong = halaman detail memakai deskripsi + cakupan di atas.')
+                            ->columnSpanFull(),
+                    ])
+                    ->collapsible(),
 
                 Section::make('Harga & Estimasi')
                     ->schema([

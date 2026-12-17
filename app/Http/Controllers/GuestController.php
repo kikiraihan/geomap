@@ -42,6 +42,60 @@ class GuestController extends Controller
     }
 
     /**
+     * Detail satu layanan (revisi 2026-12): sampul + artikel panjang seperti blog,
+     * plus kotak ringkas harga/estimasi dan layanan lain di tipe yang sama.
+     */
+    public function serviceShow(string $slug)
+    {
+        $service = Service::query()
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->with('type')
+            ->firstOrFail();
+
+        abort_if($service->type && ! $service->type->is_active, 404);
+
+        $related = Service::query()->active()
+            ->where('id', '!=', $service->id)
+            ->when($service->service_type_id,
+                fn ($q) => $q->where('service_type_id', $service->service_type_id),
+                fn ($q) => $q->whereNull('service_type_id'))
+            ->select(['id', 'service_type_id', 'name', 'slug', 'tagline', 'description', 'meta_description', 'image', 'price_type', 'price', 'price_min', 'price_max', 'price_unit', 'duration', 'show_price', 'sort_order'])
+            ->take(3)
+            ->get();
+
+        $settings = $this->publicSettings();
+        $products = Product::forSite();
+
+        return view('guest.service-show', compact('service', 'related', 'settings', 'products'));
+    }
+
+    /**
+     * Landing layanan pemetaan drone (/pemetaan-drone). Teks dari admin → Landing Page →
+     * Halaman Drone; daftar paket diambil dari tipe layanan yang dipilih di sana.
+     */
+    public function drone()
+    {
+        $settings = $this->publicSettings();
+        $products = Product::forSite();
+        $page = $settings['landing_drone_page'] ?? [];
+
+        $droneServices = collect();
+        try {
+            $typeId = $page['service_type_id'] ?? null;
+            $droneServices = Service::query()->active()
+                ->when($typeId,
+                    fn ($q) => $q->where('service_type_id', $typeId),
+                    fn ($q) => $q->whereHas('type', fn ($t) => $t->where('slug', 'like', '%drone%')))
+                ->get();
+        } catch (\Illuminate\Database\QueryException $e) {
+            report($e);
+        }
+
+        return view('guest.drone', compact('settings', 'products', 'page', 'droneServices'));
+    }
+
+    /**
      * Halaman daftar produk / aplikasi GeoMap.
      */
     public function products()
