@@ -5,7 +5,7 @@
     Props:
       settings  array  — SiteSetting per key (landing_*, footer, site_contact, seo_home)
       products  Collection<Product> — produk aktif (untuk link menu)
-      active    string — item menu aktif ('home' | 'products')
+      active    string — item menu aktif ('home' | 'products' | 'services' | 'drone' | 'blog')
     Slot: metatitle, metadeskripsi, metakeywords, ogimage, head, scripts
 --}}
 @props(['settings' => [], 'products' => null, 'active' => 'home'])
@@ -23,6 +23,8 @@
     // Link "Layanan" (halaman katalog) menggantikan dua anchor landing kalau ada layanan aktif.
     $hasServices = \App\Models\Service::hasPublic();
     $showServicesMenu = ($sections['show_services_menu'] ?? true) && $hasServices;
+    // Halaman /pemetaan-drone (revisi 2026-12), bisa disembunyikan dari menu lewat admin.
+    $showDroneMenu = (bool) ($sections['show_drone_menu'] ?? true);
     $onHome = $active === 'home';
     $anchor = fn (string $id) => $onHome ? '#'.$id : route('home').'#'.$id;
     $waUrl = \App\Support\SiteContact::whatsappUrl();
@@ -82,6 +84,9 @@
                     <li><a href="{{ $anchor('layanan') }}">{{ $mapTypesHeading }}</a></li>
                     <li><a href="{{ $anchor('olah-data') }}">Pengolahan Data</a></li>
                 @endif
+                @if ($showDroneMenu)
+                    <li><a href="{{ route('guest.drone') }}" @if($active === 'drone') aria-current="page" @endif>Pemetaan Drone</a></li>
+                @endif
                 @if ($showProductsMenu)
                     <li><a href="{{ route('guest.products') }}" @if($active === 'products') aria-current="page" @endif>Produk</a></li>
                 @endif
@@ -108,6 +113,9 @@
             @endif
             <li><a href="{{ $anchor('layanan') }}">{{ $mapTypesHeading }} <span class="mono">→</span></a></li>
             <li><a href="{{ $anchor('olah-data') }}">Pengolahan Data <span class="mono">→</span></a></li>
+            @if ($showDroneMenu)
+                <li><a href="{{ route('guest.drone') }}">Pemetaan Drone <span class="mono">→</span></a></li>
+            @endif
             @if ($showProductsMenu)
                 <li><a href="{{ route('guest.products') }}">Produk <span class="mono">→</span></a></li>
             @endif
@@ -142,6 +150,7 @@
                         @endif
                         <li><a href="{{ $anchor('layanan') }}">{{ $mapTypesHeading }}</a></li>
                         <li><a href="{{ $anchor('olah-data') }}">Pengolahan Data</a></li>
+                        <li><a href="{{ route('guest.drone') }}">Pemetaan Drone</a></li>
                         <li><a href="{{ $anchor('pemesanan') }}">Cara Pemesanan</a></li>
                     </ul>
                 </div>

@@ -1,0 +1,71 @@
+/* =============================================================
+   GeoMap — tata letak konten editor artikel (revisi 2026-12)
+   Dipakai detail blog (layouts/guest) & detail layanan (tema lembar peta).
+   Pembungkus: .gm-rich. Sumber HTML: Filament RichEditor
+   (App\Filament\RichEditor\RichEditorPreset) — grid kolom, gambar yang
+   di-resize, blok "Gambar + posisi & ukuran", blok "Gambar berdampingan".
+   ============================================================= */
+.gm-rich::after{content:"";display:table;clear:both}
+
+/* Gambar yang di-resize di editor membawa width/height inline: tetap responsif. */
+.gm-rich img{max-width:100%;height:auto}
+.gm-rich p>img:only-child{display:block;margin-left:auto;margin-right:auto}
+.gm-rich p[style*="text-align: center"] img,.gm-rich p[style*="text-align:center"] img{display:inline-block}
+
+/* ---------- Grid kolom (tombol "Grid" di editor) ---------- */
+.gm-rich .grid-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:1.6em 0}
+.gm-rich .grid-layout>.grid-layout-col{min-width:0;margin-top:0}
+.gm-rich .grid-layout>.grid-layout-col>:first-child{margin-top:0}
+.gm-rich .grid-layout>.grid-layout-col>:last-child{margin-bottom:0}
+.gm-rich .grid-layout img{width:100%;margin:0 !important}
+.gm-rich .grid-layout[data-from-breakpoint="default"]{grid-template-columns:var(--cols)}
+.gm-rich .grid-layout[data-from-breakpoint="default"]>.grid-layout-col{grid-column:var(--col-span)}
+@media (min-width:640px){
+  .gm-rich .grid-layout[data-from-breakpoint="sm"]{grid-template-columns:var(--cols)}
+  .gm-rich .grid-layout[data-from-breakpoint="sm"]>.grid-layout-col{grid-column:var(--col-span)}
+}
+@media (min-width:768px){
+  .gm-rich .grid-layout[data-from-breakpoint="md"]{grid-template-columns:var(--cols)}
+  .gm-rich .grid-layout[data-from-breakpoint="md"]>.grid-layout-col{grid-column:var(--col-span)}
+}
+@media (min-width:1024px){
+  .gm-rich .grid-layout[data-from-breakpoint="lg"]{grid-template-columns:var(--cols)}
+  .gm-rich .grid-layout[data-from-breakpoint="lg"]>.grid-layout-col{grid-column:var(--col-span)}
+}
+@media (min-width:1280px){
+  .gm-rich .grid-layout[data-from-breakpoint="xl"]{grid-template-columns:var(--cols)}
+  .gm-rich .grid-layout[data-from-breakpoint="xl"]>.grid-layout-col{grid-column:var(--col-span)}
+}
+@media (min-width:1536px){
+  .gm-rich .grid-layout[data-from-breakpoint="2xl"]{grid-template-columns:var(--cols)}
+  .gm-rich .grid-layout[data-from-breakpoint="2xl"]>.grid-layout-col{grid-column:var(--col-span)}
+}
+
+/* ---------- Blok "Gambar + posisi & ukuran" ---------- */
+.gm-rich .gm-figure{width:var(--w,50%);max-width:100%;margin:1.6em auto}
+.gm-rich .gm-figure img{display:block;width:100%;height:auto;margin:0 !important}
+.gm-rich .gm-figure.gm-align-left{float:left;margin:.4em 1.6em 1em 0}
+.gm-rich .gm-figure.gm-align-right{float:right;margin:.4em 0 1em 1.6em}
+.gm-rich .gm-figure.gm-align-center{float:none}
+.gm-rich figcaption{font-size:13.5px;line-height:1.45;color:#6b6b6b;margin-top:6px;text-align:center}
+
+/* ---------- Blok "Gambar berdampingan" ---------- */
+.gm-rich .gm-gallery{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:14px;margin:1.6em 0;clear:both}
+.gm-rich .gm-gallery.no-gap{gap:0}
+.gm-rich .gm-gallery figure{margin:0;min-width:0}
+.gm-rich .gm-gallery img{display:block;width:100%;height:auto;margin:0 !important}
+.gm-rich .gm-gallery.is-cropped img{aspect-ratio:var(--ratio,4/3);object-fit:cover}
+.gm-rich .gm-gallery-wrap{margin:1.6em 0;clear:both}
+.gm-rich .gm-gallery-wrap>.gm-gallery{margin:0}
+
+/* ---------- Elemen editor lain ---------- */
+.gm-rich .lead{font-size:1.2em;line-height:1.6}
+.gm-rich small{font-size:.85em}
+.gm-rich mark{background:#ffe2b8;padding:0 .15em}
+.gm-rich details{border:1px solid #d8d2c4;padding:10px 14px;margin:1.2em 0}
+.gm-rich details summary{cursor:pointer;font-weight:600}
+
+@media (max-width:640px){
+  .gm-rich .gm-figure,.gm-rich .gm-figure.gm-align-left,.gm-rich .gm-figure.gm-align-right{float:none;width:100%;margin:1.4em 0}
+  .gm-rich .gm-gallery[style*="--cols:3"],.gm-rich .gm-gallery[style*="--cols:4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -64,6 +64,24 @@
   tab **Klien** (`landing_clients`: label, heading, description, `grayscale`, `items[]` name/url/logo
   on the `public` disk under `landing/clients`). Hidden while there are no items or when
   `landing_sections.show_clients` is off; a client without a logo shows its initials.
+- **Service detail** (`GET /layanan/{slug}`, `guest.services.show`): each service has an article
+  (`services.content` rich text, `image` cover on the `public` disk under `services`,
+  `meta_description`). Listing `/layanan` shows cards only (image, excerpt, price, "Lihat
+  detail"); the old list view is kept as `guest/services-legacy.blade.php`. `catalog()` never
+  selects `content`.
+- **Drone page** (`GET /pemetaan-drone`, `guest.drone`): texts/repeaters in admin → Landing Page →
+  tab "Halaman Drone" (`landing_drone_page`, defaults in `App\Support\DronePage`), packages =
+  active services of the chosen type (fallback: type slug containing "drone"). Nav link toggle
+  `landing_sections.show_drone_menu`. Hero animation = three.js scene
+  `resources/js/geomap/drone-scene.js`, bundled to the committed `public/js/geomap/drone-scene.js`
+  with `npm run build:drone` (esbuild; rebuild and commit after editing the source).
+- **Blog index** = card grid (katili.dev-style); the previous "Peta Indeks Lembar" view is kept as
+  `guest/blog-list-sheet.blade.php`.
+- **Rich editor** (blog `text`, service `content`): `App\Filament\RichEditor\RichEditorPreset`
+  (toolbar, resizable images, grid columns, custom blocks `PositionedImageBlock` = image with
+  width/float, `ImageRowBlock` = 2–4 images in one row). Render with `RichEditorPreset::render()`
+  inside a `.gm-rich` wrapper + `public/css/geomap/article.css`; HTML without custom blocks is
+  returned unchanged (legacy articles). Block `toHtml()` must escape every config value.
 - WhatsApp number/message: `App\Support\SiteContact` (admin → Landing Page → Kontak, fallback
   `config/site.php`).
 
@@ -87,7 +105,7 @@
 
 The site has existing search engine rankings. When modifying routes or views:
 
-- **Never change existing URL paths** (`/`, `/blog`, `/blog/{id}`; `/produk` added 2026-11, `/layanan` 2026-12)
+- **Never change existing URL paths** (`/`, `/blog`, `/blog/{id}`; `/produk` added 2026-11, `/layanan`, `/layanan/{slug}`, `/pemetaan-drone` 2026-12)
 - **Preserve all SEO meta tags** (title, description, robots, Open Graph, canonical)
 - **Keep the same route names** (`home`, `guest.blog`, `guest.blog.show`)
 - **Maintain heading hierarchy** and semantic HTML structure
@@ -97,6 +115,16 @@ The site has existing search engine rankings. When modifying routes or views:
 - **Connection**: PostgreSQL (`DB_CONNECTION=pgsql`)
 - **Local Docker**: `geomap-pgsql` container on port 5432
 - **Credentials in `.env`** — never hardcode database credentials
+
+### Security (revisi 2026-12 — after the katili.dev RCE)
+
+- Container nginx executes **only** `/index.php`; any other `*.php` → 404, scripts under
+  `/storage` and `/blog-images` are denied, SVG uploads get a CSP sandbox. Keep it that way.
+- Livewire temporary uploads: disk `local` (not public), images only (`mimes`), throttled —
+  set in `AppServiceProvider`. Covered by `tests/Feature/UploadSecurityTest.php`.
+- PHP hardening in `.docker/php/php.ini`. `make update-images` pulls/rebuilds images,
+  `make versions` / `make audit` for CVE checks. Server-side checklist + AI prompt:
+  `_how_to/server-security-prompt.md`.
 
 ### Blog Images
 

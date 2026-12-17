@@ -6,6 +6,7 @@ use App\Ai\Agents\BlogContentGenerator;
 use App\Ai\Agents\BlogFullGenerator;
 use App\Ai\Agents\BlogTitleGenerator;
 use App\Enums\FontAwesomeIcon;
+use App\Filament\RichEditor\RichEditorPreset;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
@@ -214,11 +215,13 @@ class BlogForm
                             ->imageResizeTargetWidth('1200')
                             ->imageResizeTargetHeight('675'),
 
-                        RichEditor::make('text')
+                        // Editor lengkap (revisi 2026-12): resize gambar, kolom/grid, blok gambar
+                        // berposisi & gambar berdampingan — lihat App\Filament\RichEditor\RichEditorPreset.
+                        // Lampiran tetap di disk 'blog' folder 'attachments' seperti sebelumnya.
+                        RichEditorPreset::configure(RichEditor::make('text'))
                             ->label('Isi Artikel')
-                            ->columnSpanFull()
-                            ->fileAttachmentsDisk('blog')
-                            ->fileAttachmentsDirectory('attachments'),
+                            ->helperText('Gambar: klik lalu tarik sudutnya untuk perbesar/perkecil. Dua gambar sebaris: tombol Grid (kolom) atau blok "Gambar berdampingan". Geser gambar kiri/kanan dengan teks mengalir: blok "Gambar + posisi & ukuran".')
+                            ->columnSpanFull(),
                     ]),
 
                 Section::make('Advertisement Cards')

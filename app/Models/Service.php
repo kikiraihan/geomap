@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Database\QueryException;
 
 /**
@@ -25,6 +27,8 @@ class Service extends Model
 
     protected $fillable = [
         'service_type_id', 'name', 'slug', 'tagline', 'description',
+        // Revisi 2026-12: halaman detail ala blog (sampul + artikel panjang)
+        'image', 'content', 'meta_description',
         'price_type', 'price', 'price_min', 'price_max', 'price_unit', 'duration',
         'features', 'deliverables', 'specs', 'cost', 'margin_pct', 'whatsapp_message',
         'show_price', 'is_featured', 'badge_label', 'is_active', 'sort_order',
@@ -67,7 +71,12 @@ class Service extends Model
     public static function catalog(): Collection
     {
         try {
-            $services = static::query()->active()->with('type')->get()
+            // Artikel detail (`content`) tidak dimuat di katalog — hanya dipakai halaman detail.
+            $services = static::query()->active()
+                ->select(['id', 'service_type_id', 'name', 'slug', 'tagline', 'description', 'image', 'meta_description',
+                    'price_type', 'price', 'price_min', 'price_max', 'price_unit', 'duration', 'features', 'deliverables',
+                    'specs', 'whatsapp_message', 'show_price', 'is_featured', 'badge_label', 'is_active', 'sort_order'])
+                ->with('type')->get()
                 ->filter(fn (Service $s) => $s->type === null || $s->type->is_active);
         } catch (QueryException $e) {
             report($e);
@@ -143,6 +152,49 @@ class Service extends Model
         }
 
         return round((1 - $this->cost / $price) * 100, 1);
+    }
+
+    /**
+     * URL gambar sampul (disk public), atau null kalau belum ada.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        return filled($this->attributes['image'] ?? null)
+            ? Storage::disk('public')->url($this->attributes['image'])
+            : null;
+    }
+
+    /**
+     * Punya artikel detail? Dipakai untuk menampilkan link "Lihat detail".
+     * Halaman detail tetap bisa dibuka walau kosong (isi dari ringkasan).
+     */
+    public function getHasContentAttribute(): bool
+    {
+        return filled(trim(strip_tags((string) ($this->attributes['content'] ?? ''), '<img><iframe>')));
+    }
+
+    public function getUrlAttribute(): string
+    {
+        return route('guest.services.show', ['slug' => $this->slug]);
+    }
+
+    /**
+     * Ringkasan teks polos untuk kartu & meta description.
+     */
+    public function excerpt(int $limit = 160): string
+    {
+        $source = $this->meta_description ?: ($this->tagline ?: ($this->description ?: strip_tags((string) $this->content)));
+        $plain = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $source), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+        return Str::limit($plain, $limit);
+    }
+
+    /**
+     * Perkiraan waktu baca artikel detail (menit), sama seperti Blog.
+     */
+    public function getReadMinutesAttribute(): int
+    {
+        return max(1, (int) round(strlen(strip_tags((string) ($this->attributes['content'] ?? ''))) / 6 / 200));
     }
 
     public function getWhatsappUrlAttribute(): string

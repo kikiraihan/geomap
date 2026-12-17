@@ -22,6 +22,7 @@
     </x-slot>
 
     <x-slot name="stylehalaman">
+        <link rel="stylesheet" href="{{ asset('css/geomap/article.css') }}?v={{ @filemtime(public_path('css/geomap/article.css')) ?: '1' }}" />
         <style>
             /* Custom Typography Styling for Readability (Medium Style) */
             body {
@@ -160,8 +161,9 @@
                         </figure>
 
                         {{-- Article Content --}}
-                        <div class="prose-geomap">
-                            {!! $blog->text !!}
+                        {{-- gm-rich: gaya tata letak editor (grid kolom, gambar berposisi/berdampingan) — revisi 2026-12 --}}
+                        <div class="prose-geomap gm-rich">
+                            {!! \App\Filament\RichEditor\RichEditorPreset::render($blog->text) !!}
                         </div>
 
                         {{-- Share Buttons Minimal --}}

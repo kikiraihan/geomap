@@ -30,7 +30,7 @@ class BlogListTest extends TestCase
             ->assertSee('<link rel="canonical"', false)
             ->assertSee('Artikel Pertama')
             ->assertSee('Artikel Kedua')
-            ->assertSee('Peta indeks lembar')
+            ->assertSee('Baca selengkapnya')
             ->assertSee('menit baca')
             ->assertDontSee('Draf Rahasia');
     }

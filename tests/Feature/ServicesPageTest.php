@@ -74,8 +74,46 @@ class ServicesPageTest extends TestCase
         $this->assertSame(38.3, $s->actual_margin_pct);
         $this->assertArrayNotHasKey('cost', $s->toArray());
 
+        // Revisi 2026-12: spesifikasi tampil di halaman detail, listing cukup ringkas.
         $this->get(route('guest.services'))->assertOk()
+            ->assertSee(route('guest.services.show', ['slug' => $s->slug]), false)
+            ->assertDontSee('123457')->assertDontSee('123.457');
+        $this->get(route('guest.services.show', ['slug' => $s->slug]))->assertOk()
             ->assertSee('Skala')->assertSee('1 : 25.000')
             ->assertDontSee('123457')->assertDontSee('123.457');
+    }
+
+    public function test_service_detail_page_shows_article_and_related(): void
+    {
+        $type = ServiceType::create(['name' => 'Foto Udara Drone', 'slug' => 'foto-udara-drone']);
+        $s = Service::create([
+            'service_type_id' => $type->id, 'name' => 'Orthophoto Kawasan', 'tagline' => 'Peta foto udara tajam.',
+            'price_type' => 'range', 'price_min' => 1500000, 'price_max' => 5000000, 'duration' => '3–5 hari',
+            'content' => '<h2>Contoh pekerjaan</h2><p>Kami memetakan 40 ha kebun.</p>',
+            'meta_description' => 'Orthophoto drone resolusi tinggi.',
+        ]);
+        Service::create(['service_type_id' => $type->id, 'name' => 'Model 3D Bangunan']);
+
+        $this->get(route('guest.services.show', ['slug' => $s->slug]))->assertOk()
+            ->assertSee('<title>Orthophoto Kawasan — Layanan GeoMap.web.id</title>', false)
+            ->assertSee('<meta name="description" content="Orthophoto drone resolusi tinggi."/>', false)
+            ->assertSee('<h2>Contoh pekerjaan</h2>', false)
+            ->assertSee('Rp 1.500.000 – Rp 5.000.000')
+            ->assertSee('Model 3D Bangunan');
+    }
+
+    public function test_service_detail_without_article_falls_back_and_hidden_ones_404(): void
+    {
+        $s = Service::create(['name' => 'Digitasi', 'description' => 'Peta cetak jadi vektor.', 'features' => ['Digitasi garis & polygon']]);
+        $this->get(route('guest.services.show', ['slug' => $s->slug]))->assertOk()
+            ->assertSee('Peta cetak jadi vektor.')->assertSee('Digitasi garis &amp; polygon', false);
+
+        $off = Service::create(['name' => 'Rahasia', 'is_active' => false]);
+        $this->get(route('guest.services.show', ['slug' => $off->slug]))->assertNotFound();
+
+        $type = ServiceType::create(['name' => 'Tipe Mati', 'is_active' => false]);
+        $s2 = Service::create(['service_type_id' => $type->id, 'name' => 'Di Tipe Mati']);
+        $this->get(route('guest.services.show', ['slug' => $s2->slug]))->assertNotFound();
+        $this->get('/layanan/tidak-ada')->assertNotFound();
     }
 }

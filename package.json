@@ -4,14 +4,17 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "build:drone": "esbuild resources/js/geomap/drone-scene.js --bundle --minify --format=esm --target=es2019 --legal-comments=eof --outfile=public/js/geomap/drone-scene.js"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",
+        "esbuild": "^0.28.2",
         "laravel-vite-plugin": "^2.0.0",
         "tailwindcss": "^4.0.0",
+        "three": "^0.187.0",
         "vite": "^7.0.7"
     }
 }

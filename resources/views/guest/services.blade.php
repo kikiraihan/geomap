@@ -1,6 +1,10 @@
 {{--
     Halaman /layanan — katalog layanan GeoMap, dikelompokkan per tipe layanan.
     Data: admin → Layanan & Tipe Layanan. Teks halaman: admin → Landing Page → Halaman Layanan.
+
+    Revisi 2026-12: listing dibuat ringkas (gambar, nama, tagline, harga, estimasi). Penjelasan
+    panjang, contoh pekerjaan, rincian harga dsb. ditulis di artikel layanan → /layanan/{slug}.
+    Tampilan lama: guest/services-legacy.blade.php.
 --}}
 @php
     $page = $settings['landing_services_page'] ?? [];
@@ -66,58 +70,41 @@
                         @if ($type?->description)<p>{{ $type->description }}</p>@endif
                     </div>
 
-                    <div class="svc-list">
+                    <div class="svc-cards">
                         @foreach ($g['services'] as $k => $service)
-                            @php $compact = blank($service->description) && empty($service->features); @endphp
-                            <article class="svc {{ $service->is_featured ? 'featured' : '' }} {{ $compact ? 'compact' : '' }}" id="{{ $service->slug }}">
-                                <header class="svc-top">
+                            <article class="svc-card {{ $service->is_featured ? 'featured' : '' }}" id="{{ $service->slug }}">
+                                <a class="svc-card-img" href="{{ $service->url }}" tabindex="-1" aria-hidden="true">
+                                    @if ($service->image_url)
+                                        <img src="{{ $service->image_url }}" alt="" width="640" height="400" loading="lazy" decoding="async">
+                                    @else
+                                        <span class="svc-card-ph">
+                                            <svg class="contour" data-contour data-seed="{{ 20 + $service->id }}" data-stroke="#C9BEA6"></svg>
+                                            @if ($type?->icon)<i class="{{ $type->icon }}"></i>@endif
+                                        </span>
+                                    @endif
                                     <span class="mono no">{{ $letter($i) }}.{{ str_pad($k + 1, 2, '0', STR_PAD_LEFT) }}</span>
                                     @if ($service->badge_label || $service->is_featured)
                                         <span class="st beta">{{ $service->badge_label ?: 'Unggulan' }}</span>
                                     @endif
-                                </header>
-                                <h3>{{ $service->name }}</h3>
-                                @if ($service->tagline)<p class="tagline">{{ $service->tagline }}</p>@endif
-
-                                <div class="svc-body">
-                                    @unless ($compact)
-                                    <div>
-                                        @if ($service->description)<p class="desc">{{ $service->description }}</p>@endif
-                                        @if (! empty($service->features))
-                                            <ul class="feat-list">
-                                                @foreach ($service->features as $f)<li>{{ $f }}</li>@endforeach
-                                            </ul>
-                                        @endif
-                                    </div>
-                                    @endunless
-                                    <dl class="spec">
+                                </a>
+                                <div class="svc-card-body">
+                                    <h3><a href="{{ $service->url }}">{{ $service->name }}</a></h3>
+                                    @if ($service->tagline || $service->description)
+                                        <p class="tagline">{{ $service->excerpt(140) }}</p>
+                                    @endif
+                                    <dl class="svc-card-meta">
                                         <div>
                                             <dt class="mono">Harga</dt>
-                                            <dd>
-                                                @if ($service->price_text)
-                                                    <b>{{ $service->price_text }}</b>
-                                                @else
-                                                    <b>Sesuai kebutuhan</b>
-                                                @endif
-                                                @if ($service->price_unit)<span>{{ $service->price_unit }}</span>@endif
-                                            </dd>
+                                            <dd><b>{{ $service->price_text ?? 'Sesuai kebutuhan' }}</b>@if ($service->price_unit)<span>{{ $service->price_unit }}</span>@endif</dd>
                                         </div>
                                         @if ($service->duration)
-                                            <div><dt class="mono">Estimasi</dt><dd>{{ $service->duration }}</dd></div>
+                                            <div><dt class="mono">Estimasi</dt><dd><b>{{ $service->duration }}</b></dd></div>
                                         @endif
-                                        @foreach ($service->specs ?? [] as $spec)
-                                            @if (filled($spec['label'] ?? null) && filled($spec['value'] ?? null))
-                                                <div><dt class="mono">{{ $spec['label'] }}</dt><dd>{{ $spec['value'] }}</dd></div>
-                                            @endif
-                                        @endforeach
-                                        @if (! empty($service->deliverables))
-                                            <div>
-                                                <dt class="mono">File diterima</dt>
-                                                <dd class="chips">@foreach ($service->deliverables as $d)<span class="mono">{{ $d }}</span>@endforeach</dd>
-                                            </div>
-                                        @endif
-                                        <a class="btn {{ $service->is_featured ? 'btn-or' : 'btn-ink' }}" href="{{ $service->whatsapp_url }}" target="_blank" rel="noopener">Pesan layanan ini →</a>
                                     </dl>
+                                    <div class="svc-card-acts">
+                                        <a class="svc-card-more" href="{{ $service->url }}">Lihat detail <i aria-hidden="true">→</i></a>
+                                        <a class="btn {{ $service->is_featured ? 'btn-or' : 'btn-ink' }}" href="{{ $service->whatsapp_url }}" target="_blank" rel="noopener">Pesan</a>
+                                    </div>
                                 </div>
                             </article>
                         @endforeach

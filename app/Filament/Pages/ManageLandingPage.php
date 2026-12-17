@@ -3,7 +3,9 @@
 namespace App\Filament\Pages;
 
 use App\Enums\FontAwesomeIcon;
+use App\Models\ServiceType;
 use App\Models\SiteSetting;
+use App\Support\DronePage;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -64,6 +66,8 @@ class ManageLandingPage extends Page
         // Section "Dipercaya oleh" (logo klien & mitra), ditambahkan 2026-11
         'clients' => ['key' => 'landing_clients', 'group' => 'landing'],
         'contact' => ['key' => 'site_contact', 'group' => 'contact'],
+        // Halaman /pemetaan-drone (revisi 2026-12), bawaan di App\Support\DronePage
+        'drone_page' => ['key' => 'landing_drone_page', 'group' => 'landing'],
     ];
 
     /**
@@ -107,6 +111,13 @@ class ManageLandingPage extends Page
         }
         $formData['sections']['show_products_menu'] ??= true;
         $formData['sections']['show_services_menu'] ??= true;
+        $formData['sections']['show_drone_menu'] ??= true;
+        // Halaman drone belum pernah disimpan → isi form dengan teks bawaan, supaya
+        // menyimpan tab lain tidak mengosongkan halaman /pemetaan-drone.
+        $formData['drone_page'] = ($formData['drone_page'] ?? []) + DronePage::defaults();
+        foreach (array_keys(DronePage::SECTIONS) as $section) {
+            $formData['drone_page']['show_'.$section] ??= true;
+        }
         $formData['tools']['enabled'] ??= true;
         $formData['clients']['grayscale'] ??= true;
 
@@ -140,6 +151,10 @@ class ManageLandingPage extends Page
                                     Toggle::make('sections.show_services_menu')
                                         ->label('Tampilkan link "Layanan" di menu atas')
                                         ->helperText('Menggantikan link Jenis Peta & Pengolahan Data. Hanya muncul kalau ada layanan aktif.')
+                                        ->default(true),
+                                    Toggle::make('sections.show_drone_menu')
+                                        ->label('Tampilkan link "Pemetaan Drone" di menu atas')
+                                        ->helperText('Halaman /pemetaan-drone tetap bisa dibuka walau link disembunyikan.')
                                         ->default(true),
                                     Toggle::make('sections.show_products_menu')
                                         ->label('Tampilkan link "Produk" di menu atas')
@@ -510,6 +525,99 @@ class ManageLandingPage extends Page
                             TextInput::make('services_page.cta_text')
                                 ->label('Teks tombol konsultasi')
                                 ->placeholder('Konsultasi gratis via WhatsApp'),
+                        ]),
+
+                    Tab::make('Halaman Drone')
+                        ->icon('heroicon-o-paper-airplane')
+                        ->schema([
+                            Section::make('Hero')
+                                ->description('Halaman /pemetaan-drone dengan animasi 3D drone. Field yang dikosongkan = disembunyikan.')
+                                ->columns(2)
+                                ->schema([
+                                    TextInput::make('drone_page.title')->label('Judul (H1)')->placeholder('Pemetaan Drone'),
+                                    TextInput::make('drone_page.title_highlight')->label('Lanjutan judul (oranye)'),
+                                    Textarea::make('drone_page.description')->label('Deskripsi')->rows(3)->columnSpanFull(),
+                                    TagsInput::make('drone_page.badges')->label('Badge di hero')->reorderable()->columnSpanFull(),
+                                    TextInput::make('drone_page.whatsapp_message')->label('Pesan WhatsApp tombol')->columnSpanFull(),
+                                    Textarea::make('drone_page.meta_description')->label('Meta description (SEO)')->rows(2)->maxLength(300),
+                                    FileUpload::make('drone_page.og_image')->label('Gambar share (OG image)')->image()->disk('public')->directory('landing/drone')->maxSize(2048),
+                                ]),
+                            Section::make('Section yang ditampilkan')
+                                ->columns(3)
+                                ->schema(collect(DronePage::SECTIONS)
+                                    ->map(fn (string $label, string $key) => Toggle::make('drone_page.show_'.$key)->label($label)->default(true))
+                                    ->values()->all()),
+                            Section::make('Tentang layanan')
+                                ->collapsible()
+                                ->schema([
+                                    TextInput::make('drone_page.about_title')->label('Judul'),
+                                    Repeater::make('drone_page.about_paragraphs')->label('Paragraf')
+                                        ->simple(Textarea::make('text')->rows(3)->required())
+                                        ->reorderable()->defaultItems(0),
+                                    Textarea::make('drone_page.quote')->label('Kutipan')->rows(2),
+                                    Repeater::make('drone_page.stats')->label('Angka spesifikasi')
+                                        ->schema([
+                                            TextInput::make('value')->label('Angka')->required()->placeholder('± 3 cm'),
+                                            TextInput::make('label')->label('Keterangan')->required()->placeholder('resolusi piksel (GSD)'),
+                                        ])->columns(2)->reorderable()->defaultItems(0)->grid(2),
+                                ]),
+                            Section::make('Hasil yang diterima')
+                                ->collapsible()
+                                ->schema([
+                                    TextInput::make('drone_page.outputs_title')->label('Judul'),
+                                    Textarea::make('drone_page.outputs_description')->label('Deskripsi')->rows(2),
+                                    Repeater::make('drone_page.outputs')->label('Output')
+                                        ->schema([
+                                            Select::make('icon')->label('Icon')->options(FontAwesomeIcon::options())->searchable()->allowHtml(),
+                                            TextInput::make('title')->label('Judul')->required(),
+                                            Textarea::make('description')->label('Deskripsi')->rows(2)->columnSpanFull(),
+                                        ])->columns(2)->reorderable()->collapsible()->defaultItems(0)
+                                        ->itemLabel(fn (array $state): ?string => $state['title'] ?? null),
+                                ]),
+                            Section::make('Paket')
+                                ->collapsible()
+                                ->description('Kartu paket diambil dari menu Layanan. Kosongkan tipe = otomatis tipe yang slug-nya mengandung "drone".')
+                                ->schema([
+                                    Select::make('drone_page.service_type_id')->label('Tipe layanan yang ditampilkan')
+                                        ->options(fn () => rescue(fn () => ServiceType::query()->orderBy('sort_order')->pluck('name', 'id')->all(), [], false))
+                                        ->searchable(),
+                                    TextInput::make('drone_page.packages_title')->label('Judul'),
+                                    Textarea::make('drone_page.packages_description')->label('Deskripsi')->rows(2),
+                                ]),
+                            Section::make('Cara kerja')
+                                ->collapsible()
+                                ->schema([
+                                    TextInput::make('drone_page.steps_title')->label('Judul'),
+                                    Textarea::make('drone_page.steps_description')->label('Deskripsi')->rows(2),
+                                    Repeater::make('drone_page.steps')->label('Tahap')
+                                        ->schema([
+                                            TextInput::make('title')->label('Judul')->required(),
+                                            Textarea::make('description')->label('Deskripsi')->rows(2),
+                                        ])->reorderable()->collapsible()->defaultItems(0)
+                                        ->itemLabel(fn (array $state): ?string => $state['title'] ?? null),
+                                ]),
+                            Section::make('Pemanfaatan')
+                                ->collapsible()
+                                ->schema([
+                                    TextInput::make('drone_page.use_cases_title')->label('Judul'),
+                                    Repeater::make('drone_page.use_cases')->label('Daftar')
+                                        ->schema([
+                                            TextInput::make('title')->label('Judul')->required(),
+                                            TextInput::make('description')->label('Keterangan singkat'),
+                                        ])->columns(2)->reorderable()->defaultItems(0),
+                                ]),
+                            Section::make('FAQ & CTA')
+                                ->collapsible()
+                                ->schema([
+                                    Repeater::make('drone_page.faq')->label('FAQ')
+                                        ->schema([
+                                            TextInput::make('question')->label('Pertanyaan')->required(),
+                                            Textarea::make('answer')->label('Jawaban')->rows(2)->required(),
+                                        ])->reorderable()->collapsible()->defaultItems(0)
+                                        ->itemLabel(fn (array $state): ?string => $state['question'] ?? null),
+                                    TextInput::make('drone_page.cta_title')->label('Judul CTA akhir'),
+                                    Textarea::make('drone_page.cta_text')->label('Teks CTA akhir')->rows(2),
+                                ]),
                         ]),
 
                     Tab::make('Tools')
