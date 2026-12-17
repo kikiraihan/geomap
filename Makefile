@@ -19,7 +19,12 @@ deploy-run:
 	# `up -d` menerapkan perubahan docker-compose.yml (port, healthcheck, mount).
 	# `restart` saja tidak pernah menambahkan perubahan itu ke container lama.
 	docker compose up -d
-	docker compose exec -T app composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
+	# --no-scripts: script composer `filament:upgrade` menulis ulang public/js|css/filament
+	# (sudah di-commit) lewat file sementara di folder tujuan; kalau folder itu tidak bisa
+	# ditulis user container, gagal dengan "tempnam(): file created in the system's temporary
+	# directory" (deploy 2026-12-17). Cukup jalankan package:discover-nya saja.
+	docker compose exec -T app composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev --no-scripts
+	docker compose exec -T app php artisan package:discover --ansi
 	docker compose exec -T app php artisan config:clear
 	docker compose exec -T app php artisan route:clear
 	docker compose exec -T app php artisan view:clear
